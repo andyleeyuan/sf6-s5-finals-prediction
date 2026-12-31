@@ -590,7 +590,36 @@ function renderRoster() {
   }).join("");
 }
 
+// ==================== 0. MV CHAPTER JUMP ====================
+const MV_CHAPTERS = [
+  { t: 0,   label: "0:00 全員集結" },
+  { t: 44,  label: "0:44 全 24 人列陣" },
+  { t: 78,  label: "1:18 心奧流" },
+  { t: 101, label: "1:41 速雲步" },
+  { t: 117, label: "1:57 詭鬪謀・手轉三氣" },
+  { t: 138, label: "2:18 定心拳" },
+  { t: 173, label: "2:53 終局副歌" }
+];
+
+function initMvChapters() {
+  const wrap = document.getElementById("mvChapters");
+  const iframe = document.getElementById("mvIframe");
+  if (!wrap || !iframe) return;
+  wrap.innerHTML = MV_CHAPTERS.map((ch, idx) => `
+    <button class="mv-chap-btn ${idx === 0 ? "active" : ""}" data-t="${ch.t}" type="button">${ch.label}</button>
+  `).join("");
+  wrap.querySelectorAll(".mv-chap-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      wrap.querySelectorAll(".mv-chap-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const sec = Number(btn.dataset.t);
+      iframe.src = `https://www.youtube-nocookie.com/embed/DMQjWPb531U?start=${sec}&autoplay=1&rel=0`;
+    });
+  });
+}
+
 // Boot
+initMvChapters();
 renderClanOdds();
 renderMatchups();
 initSimulator();

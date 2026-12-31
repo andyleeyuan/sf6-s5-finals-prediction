@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <!-- Sticky Top Nav -->
@@ -22,6 +22,7 @@
         <span>人鬼師徒 <strong>格鬥大祭</strong> 戰情室</span>
       </a>
       <nav class="nav-links">
+        <a href="#mv">🎬 前導 MV</a>
         <a href="#odds">奪冠預測</a>
         <a href="#rules">1-1-1-2-2 賽制</a>
         <a href="#matchups">六大對局策略</a>
@@ -51,8 +52,41 @@
         深度拆解四大門派奪冠路徑、六大對局致勝公式，並支援互動排點勝率即時模擬。
       </p>
       <div class="hero-actions">
-        <a class="btn btn-gold" href="#simulator">⚔️ 立即玩 1-1-1-2-2 排點模擬器</a>
-        <a class="btn btn-ghost" href="#matchups">📊 看六大對局完整攻略</a>
+        <a class="btn btn-gold" href="#mv">🎬 觀看《格鬥大祭》前導 MV</a>
+        <a class="btn btn-ghost" href="#simulator">⚔️ 1-1-1-2-2 排點模擬器</a>
+        <a class="btn btn-ghost" href="#matchups">📊 六大對局攻略</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 0: Official Preview MV Theater -->
+  <section id="mv" class="section mv-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">OFFICIAL PREVIEW MV</span>
+        <h2>🎬 《格鬥大祭》總決賽前導 MV</h2>
+        <p class="muted">先看 3 分半熱血應援前導片，感受四大門派 24 人全員集結的氣勢——點擊下方章節可直接跳轉至各門派專屬段落！</p>
+      </div>
+
+      <div class="mv-theater">
+        <div class="mv-frame-wrap">
+          <iframe
+            id="mvIframe"
+            src="https://www.youtube-nocookie.com/embed/DMQjWPb531U?rel=0"
+            title="《人鬼師徒 S5：格鬥大祭》總決賽前導 MV"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <div class="mv-toolbar">
+          <div id="mvChapters" class="mv-chapters"></div>
+          <a class="btn btn-yt" href="https://www.youtube.com/watch?v=DMQjWPb531U" target="_blank" rel="noopener noreferrer">
+            ▶ 在 YouTube 開啟
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -213,6 +247,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
