@@ -376,25 +376,245 @@ function renderMatchups() {
   });
 }
 
-// ==================== 3. DRAG & DROP + CLICK-TO-SWAP 1-1-1-2-2 SIMULATOR ====================
+// ==================== 3. AUTHENTIC LIVE DRAFT + DRAG-AND-DROP SIMULATOR ====================
+const SEED_ORDER = { ding: 1, mou: 2, su: 3, xin: 4 };
+let simMode = "draft";      // "draft" | "quick"
+let ctrlMode = "humanA";    // "humanA" | "humanB" | "both"
 let simA = "ding", simB = "mou";
-let lineA = [...BEST_LINEUP.ding];
-let lineB = [...BEST_LINEUP.mou];
-let dragState = null;     // { side: "A"|"B", idx: number, grade: number }
-let selectedSlot = null;  // { side: "A"|"B", idx: number, grade: number } for click/tap swap
-let lastRoll = null;      // { winners: ["A"|"B", ...], scoreA, scoreB }
+let prioritySide = "A";     // "A" | "B" (defaults to higher seed)
+let lineA = [null, null, null, null, null];
+let lineB = [null, null, null, null, null];
+let dragState = null;
+let selectedSlot = null;
+let lastRoll = null;
+let aiTimer = null;
+
+// Draft state machine
+let draft = {
+  stage: "choose_cp", // choose_cp | blind_g1 | g2_first | g2_second | g1_first | g1_second | ready
+  cpG1: null,         // "A" | "B" (who holds Grade 1 counter-pick)
+  cpG2: null,         // "A" | "B" (who holds Grade 2 counter-pick)
+  blindA: null,       // secret blind pick for A before reveal
+  blindB: null,       // secret blind pick for B before reveal
+  log: "請由優先權隊伍選擇要拿「一年級」或「二年級」後手權。"
+};
+
+function isHuman(side) {
+  return ctrlMode === "both" || (ctrlMode === "humanA" && side === "A") || (ctrlMode === "humanB" && side === "B");
+}
+function otherSide(side) { return side === "A" ? "B" : "A"; }
+function teamOf(side) { return side === "A" ? simA : simB; }
+function lineOf(side) { return side === "A" ? lineA : lineB; }
+
+function defaultPrioritySide() {
+  return SEED_ORDER[simA] < SEED_ORDER[simB] ? "A" : "B";
+}
+
+function clearAiTimer() {
+  if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+}
+
+function resetDraftState(keepPriority = false) {
+  clearAiTimer();
+  if (!keepPriority) prioritySide = defaultPrioritySide();
+  selectedSlot = null;
+  lastRoll = null;
+  if (simMode === "quick") {
+    lineA = [...BEST_LINEUP[simA]];
+    lineB = [...BEST_LINEUP[simB]];
+    draft = { stage: "ready", cpG1: prioritySide, cpG2: otherSide(prioritySide), blindA: null, blindB: null, log: "" };
+  } else {
+    lineA = [null, null, null, null, null];
+    lineB = [null, null, null, null, null];
+    const pName = CLANS[teamOf(prioritySide)].name;
+    draft = {
+      stage: "choose_cp",
+      cpG1: null, cpG2: null,
+      blindA: null, blindB: null,
+      log: `由高種子優先權隊伍【${pName}】先選擇要拿「一年級」或「二年級」後手權。`
+    };
+  }
+}
+
+// Game-theory AI helpers
+function aiPickCounterPick(side) {
+  // Compare expected total points when side holds G1 CP vs G2 CP (simplified optimal heuristic)
+  const myClan = teamOf(side);
+  const oppClan = teamOf(otherSide(side));
+  // Evaluate best G2 counter-pick swing vs G1 counter-pick swing
+  const myG2 = PLAYERS.filter(p => p.clan === myClan && p.grade === 2).map(p => p.id);
+  const oppG2 = PLAYERS.filter(p => p.clan === oppClan && p.grade === 2).map(p => p.id);
+  const myG1 = BEST_LINEUP[myClan].filter((_, i) => i === 2 || i === 4);
+  const oppG1 = BEST_LINEUP[oppClan].filter((_, i) => i === 2 || i === 4);
+
+  const g2A = getPairWin(myG2[0], oppG2[0]) + 2 * getPairWin(myG2[1], oppG2[1]);
+  const g2B = getPairWin(myG2[1], oppG2[0]) + 2 * getPairWin(myG2[0], oppG2[1]);
+  const g2Swing = Math.abs(g2A - g2B);
+
+  const g1A = getPairWin(myG1[0], oppG1[0]) + 2 * getPairWin(myG1[1], oppG1[1]);
+  const g1B = getPairWin(myG1[1], oppG1[0]) + 2 * getPairWin(myG1[0], oppG1[1]);
+  const g1Swing = Math.abs(g1A - g1B);
+
+  // 定心拳 vs 速雲步 prefers G2 CP per EP.05 analysis; most other high-seed matchups prefer G1 CP
+  if (myClan === "ding" && oppClan === "su") return "g2";
+  return g1Swing >= g2Swing * 0.85 ? "g1" : "g2";
+}
+
+function aiPickBlindG1(side) {
+  // Default optimal blind Grade-1 vanguard from BEST_LINEUP[clan][0]
+  return BEST_LINEUP[teamOf(side)][0];
+}
+
+function aiPickPairOrder(side, myTwo, oppTwoOrNull) {
+  // Returns [slot1ptId, slot2ptId] maximizing expected points (or minimax if going first)
+  const [p0, p1] = myTwo;
+  if (oppTwoOrNull) {
+    const [o1, o2] = oppTwoOrNull;
+    const evA = getPairWin(p0, o1) * 1 + getPairWin(p1, o2) * 2;
+    const evB = getPairWin(p1, o1) * 1 + getPairWin(p0, o2) * 2;
+    return evA >= evB ? [p0, p1] : [p1, p0];
+  }
+  // Going first: minimax against opponent's best response
+  const oppSide = otherSide(side);
+  const oppLine = lineOf(oppSide);
+  const grade = PLAYER_BY_ID[p0].grade;
+  const oppAvail = PLAYERS.filter(p => p.clan === teamOf(oppSide) && p.grade === grade && !oppLine.includes(p.id)).map(p => p.id);
+  if (oppAvail.length === 2) {
+    const [q0, q1] = oppAvail;
+    // If we play [p0, p1], opponent picks min of our EV
+    const worst01 = Math.min(
+      getPairWin(p0, q0) * 1 + getPairWin(p1, q1) * 2,
+      getPairWin(p0, q1) * 1 + getPairWin(p1, q0) * 2
+    );
+    const worst10 = Math.min(
+      getPairWin(p1, q0) * 1 + getPairWin(p0, q1) * 2,
+      getPairWin(p1, q1) * 1 + getPairWin(p0, q0) * 2
+    );
+    return worst01 >= worst10 ? [p0, p1] : [p1, p0];
+  }
+  return [p0, p1];
+}
+
+function chooseCounterPick(choice) {
+  if (choice === "g1") {
+    draft.cpG1 = prioritySide;
+    draft.cpG2 = otherSide(prioritySide);
+  } else {
+    draft.cpG2 = prioritySide;
+    draft.cpG1 = otherSide(prioritySide);
+  }
+  const pName = CLANS[teamOf(prioritySide)].name;
+  const oName = CLANS[teamOf(otherSide(prioritySide))].name;
+  draft.log = `${pName}選擇【${choice === "g1" ? "一年級" : "二年級"}後手權】，${oName}獲得【${choice === "g1" ? "二年級" : "一年級"}後手權】！接著進入一年級前鋒盲交。`;
+  draft.stage = "blind_g1";
+  renderSimulator();
+}
+
+function commitBlindPick(side, playerId) {
+  if (side === "A") draft.blindA = playerId;
+  else draft.blindB = playerId;
+  if (draft.blindA && draft.blindB) {
+    lineA[0] = draft.blindA;
+    lineB[0] = draft.blindB;
+    draft.log = `一年級前鋒同時亮牌：${PLAYER_BY_ID[lineA[0]].name} vs ${PLAYER_BY_ID[lineB[0]].name}！接著進入二年級亮牌。`;
+    draft.stage = "g2_first";
+  } else {
+    const nm = CLANS[teamOf(side)].name;
+    draft.log = `${nm}已蓋牌鎖定一年級前鋒，等待另一方完成盲交！`;
+  }
+  renderSimulator();
+}
+
+function commitPairPick(side, grade, frontId, aceId) {
+  const arr = lineOf(side);
+  if (grade === 2) {
+    arr[1] = frontId;
+    arr[3] = aceId;
+    if (draft.stage === "g2_first") {
+      draft.log = `${CLANS[teamOf(side)].name}先手亮出二年級：前鋒 ${PLAYER_BY_ID[frontId].name}、大將 ${PLAYER_BY_ID[aceId].name}！輪到後手方看牌反抓。`;
+      draft.stage = "g2_second";
+    } else {
+      draft.log = `${CLANS[teamOf(side)].name}完成二年級後手反抓！接著進入一年級剩餘 2 人（中堅＋大將）亮牌。`;
+      draft.stage = "g1_first";
+    }
+  } else {
+    arr[2] = frontId;
+    arr[4] = aceId;
+    if (draft.stage === "g1_first") {
+      draft.log = `${CLANS[teamOf(side)].name}先手亮出一年級：中堅 ${PLAYER_BY_ID[frontId].name}、大將 ${PLAYER_BY_ID[aceId].name}！輪到最後一步後手反抓。`;
+      draft.stage = "g1_second";
+    } else {
+      draft.log = `全 5 棒亮牌完畢！可立即點擊「🎲 模擬開打一輪」或「🖼️ 下載戰報小卡」！`;
+      draft.stage = "ready";
+    }
+  }
+  renderSimulator();
+}
+
+function getActiveActorSide() {
+  if (draft.stage === "choose_cp") return prioritySide;
+  if (draft.stage === "blind_g1") {
+    if (!draft.blindA && isHuman("A")) return "A";
+    if (!draft.blindB && isHuman("B")) return "B";
+    if (!draft.blindA) return "A";
+    if (!draft.blindB) return "B";
+    return null;
+  }
+  if (draft.stage === "g2_first") return otherSide(draft.cpG2);
+  if (draft.stage === "g2_second") return draft.cpG2;
+  if (draft.stage === "g1_first") return otherSide(draft.cpG1);
+  if (draft.stage === "g1_second") return draft.cpG1;
+  return null;
+}
+
+function maybeTriggerAiTurn() {
+  clearAiTimer();
+  if (simMode !== "draft" || draft.stage === "ready") return;
+
+  // In blind_g1, if one side is AI and hasn't secretly picked yet, let AI lock its hidden pick immediately!
+  if (draft.stage === "blind_g1") {
+    if (!isHuman("A") && !draft.blindA) {
+      aiTimer = setTimeout(() => commitBlindPick("A", aiPickBlindG1("A")), 280);
+      return;
+    }
+    if (!isHuman("B") && !draft.blindB) {
+      aiTimer = setTimeout(() => commitBlindPick("B", aiPickBlindG1("B")), 280);
+      return;
+    }
+    return;
+  }
+
+  const side = getActiveActorSide();
+  if (!side || isHuman(side)) return;
+
+  aiTimer = setTimeout(() => {
+    if (draft.stage === "choose_cp") {
+      chooseCounterPick(aiPickCounterPick(side));
+    } else if (draft.stage === "g2_first" || draft.stage === "g2_second") {
+      const myG2 = PLAYERS.filter(p => p.clan === teamOf(side) && p.grade === 2).map(p => p.id);
+      const oppLine = lineOf(otherSide(side));
+      const oppTwo = draft.stage === "g2_second" ? [oppLine[1], oppLine[3]] : null;
+      const [fId, aId] = aiPickPairOrder(side, myG2, oppTwo);
+      commitPairPick(side, 2, fId, aId);
+    } else if (draft.stage === "g1_first" || draft.stage === "g1_second") {
+      const myLine = lineOf(side);
+      const myG1Rem = PLAYERS.filter(p => p.clan === teamOf(side) && p.grade === 1 && p.id !== myLine[0]).map(p => p.id);
+      const oppLine = lineOf(otherSide(side));
+      const oppTwo = draft.stage === "g1_second" ? [oppLine[2], oppLine[4]] : null;
+      const [fId, aId] = aiPickPairOrder(side, myG1Rem, oppTwo);
+      commitPairPick(side, 1, fId, aId);
+    }
+  }, 420);
+}
 
 function loadMatchupIntoSim(teamAId, teamBId) {
   simA = teamAId;
   simB = teamBId;
-  lineA = [...BEST_LINEUP[simA]];
-  lineB = [...BEST_LINEUP[simB]];
-  selectedSlot = null;
-  lastRoll = null;
   const selA = document.getElementById("simTeamA");
   const selB = document.getElementById("simTeamB");
   if (selA) selA.value = simA;
   if (selB) selB.value = simB;
+  resetDraftState(false);
   renderSimulator();
   document.getElementById("simulator").scrollIntoView({ behavior: "smooth" });
 }
@@ -408,16 +628,44 @@ function initSimulator() {
   selA.value = simA;
   selB.value = simB;
 
+  // Mode toggle
+  const tabDraft = document.getElementById("tabModeDraft");
+  const tabQuick = document.getElementById("tabModeQuick");
+  tabDraft.addEventListener("click", () => {
+    simMode = "draft";
+    tabDraft.classList.add("active");
+    tabQuick.classList.remove("active");
+    resetDraftState(false);
+    renderSimulator();
+  });
+  tabQuick.addEventListener("click", () => {
+    simMode = "quick";
+    tabQuick.classList.add("active");
+    tabDraft.classList.remove("active");
+    resetDraftState(false);
+    renderSimulator();
+  });
+
+  // Control mode toggle (humanA / humanB / both)
+  document.querySelectorAll("#ctrlModeWrap .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#ctrlModeWrap .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ctrlMode = btn.dataset.ctrl;
+      if (simMode === "draft") {
+        resetDraftState(true);
+        renderSimulator();
+      }
+    });
+  });
+
   selA.addEventListener("change", () => {
     simA = selA.value;
     if (simA === simB) {
       simB = Object.keys(CLANS).find(k => k !== simA);
       selB.value = simB;
-      lineB = [...BEST_LINEUP[simB]];
     }
-    lineA = [...BEST_LINEUP[simA]];
-    selectedSlot = null;
-    lastRoll = null;
+    resetDraftState(false);
     renderSimulator();
   });
   selB.addEventListener("change", () => {
@@ -425,11 +673,18 @@ function initSimulator() {
     if (simA === simB) {
       simA = Object.keys(CLANS).find(k => k !== simB);
       selA.value = simA;
-      lineA = [...BEST_LINEUP[simA]];
     }
-    lineB = [...BEST_LINEUP[simB]];
-    selectedSlot = null;
-    lastRoll = null;
+    resetDraftState(false);
+    renderSimulator();
+  });
+
+  document.getElementById("btnSwapPriority").addEventListener("click", () => {
+    prioritySide = otherSide(prioritySide);
+    resetDraftState(true);
+    renderSimulator();
+  });
+  document.getElementById("btnRestartDraft").addEventListener("click", () => {
+    resetDraftState(true);
     renderSimulator();
   });
   document.getElementById("btnResetRoll").addEventListener("click", () => {
@@ -444,6 +699,7 @@ function initSimulator() {
     renderSimulator();
   });
   document.getElementById("btnExportCard").addEventListener("click", async () => {
+    if (!isLineupComplete()) return;
     const btn = document.getElementById("btnExportCard");
     const orig = btn.textContent;
     btn.disabled = true;
@@ -459,6 +715,7 @@ function initSimulator() {
     }
   });
   document.getElementById("btnSimPlay").addEventListener("click", () => {
+    if (!isLineupComplete()) return;
     const pts = [1, 1, 1, 2, 2];
     const winners = [];
     let scoreA = 0, scoreB = 0;
@@ -473,6 +730,7 @@ function initSimulator() {
     renderSimulator();
   });
   document.getElementById("btnCopyReport").addEventListener("click", async () => {
+    if (!isLineupComplete()) return;
     const btn = document.getElementById("btnCopyReport");
     const cA = CLANS[simA], cB = CLANS[simB];
     const probs = SLOT_DEFS.map((_, i) => getPairWin(lineA[i], lineB[i]) / 100);
@@ -497,7 +755,13 @@ function initSimulator() {
       window.prompt("請手動複製下方戰報：", lines.join("\n"));
     }
   });
+
+  resetDraftState(false);
   renderSimulator();
+}
+
+function isLineupComplete() {
+  return lineA.every(Boolean) && lineB.every(Boolean);
 }
 
 function calcExactSeriesWin(slotProbs) {
@@ -535,59 +799,258 @@ function applyDragHighlights(active) {
   });
 }
 
-function renderSimulator() {
-  const cA = CLANS[simA], cB = CLANS[simB];
-  const probs = SLOT_DEFS.map((_, i) => getPairWin(lineA[i], lineB[i]) / 100);
-  const { winA, expA, expB } = calcExactSeriesWin(probs);
-  const winB = 100 - winA;
-
-  const stateEl = document.getElementById("simSelectionState");
-  if (selectedSlot) {
-    const pSel = PLAYER_BY_ID[(selectedSlot.side === "A" ? lineA : lineB)[selectedSlot.idx]];
-    stateEl.innerHTML = `已選取 <strong>${pSel.name}</strong>，請點擊同側另一位${selectedSlot.grade === 1 ? "一年級" : "二年級"}棒次互換`;
-  } else {
-    stateEl.textContent = "拖曳或點擊頭像即可快速互換棒次";
+function renderDraftConsole() {
+  const el = document.getElementById("draftConsole");
+  if (simMode !== "draft") {
+    el.hidden = true;
+    return;
   }
+  el.hidden = false;
 
-  document.getElementById("simSummary").innerHTML = `
-    <div class="sim-sum-top">
-      <div class="sim-sum-side">
-        <img src="${cA.badge}" alt="${cA.name}" />
-        <div>
-          <div style="font-weight:800">${cA.name}</div>
-          <div class="sim-sum-pct left-col">${winA.toFixed(1)}%</div>
-        </div>
-      </div>
-      <div class="sim-sum-mid">
-        <span class="muted" style="font-size:0.8rem;">目前排陣預期比分</span>
-        <strong>${expA.toFixed(2)} : ${expB.toFixed(2)}</strong>
-        <span class="muted" style="font-size:0.76rem;">先拿 4 分晉級</span>
-      </div>
-      <div class="sim-sum-side right">
-        <img src="${cB.badge}" alt="${cB.name}" />
-        <div>
-          <div style="font-weight:800">${cB.name}</div>
-          <div class="sim-sum-pct">${winB.toFixed(1)}%</div>
-        </div>
-      </div>
-    </div>
-    <div class="prob-split-bar" style="margin-bottom:0">
-      <span class="bar-left" style="width:${winA}%"></span>
-      <span class="bar-right" style="width:${winB}%"></span>
+  const stepMap = [
+    { key: "choose_cp", lbl: "1. 優先權選後手" },
+    { key: "blind_g1",  lbl: "2. 一年級盲交" },
+    { key: "g2",        lbl: "3. 二年級亮牌" },
+    { key: "g1",        lbl: "4. 一年級反抓" },
+    { key: "ready",     lbl: "5. 完陣開打" }
+  ];
+  const curIdx =
+    draft.stage === "choose_cp" ? 0 :
+    draft.stage === "blind_g1" ? 1 :
+    (draft.stage === "g2_first" || draft.stage === "g2_second") ? 2 :
+    (draft.stage === "g1_first" || draft.stage === "g1_second") ? 3 : 4;
+
+  const stepsHtml = `
+    <div class="draft-steps">
+      ${stepMap.map((s, i) => `<div class="d-step ${i < curIdx ? "done" : i === curIdx ? "active" : ""}">${s.lbl}</div>`).join("")}
     </div>
   `;
 
-  const resetBtn = document.getElementById("btnResetRoll");
-  if (resetBtn) resetBtn.disabled = !lastRoll;
+  let bodyHtml = "";
+  const side = getActiveActorSide();
+  const clanName = side ? CLANS[teamOf(side)].name : "";
+
+  if (draft.stage === "ready") {
+    bodyHtml = `
+      <div class="draft-prompt-head" style="margin-bottom:0">
+        <div class="draft-prompt-title">✅ 全 5 棒亮牌完成！可直接「模擬開打一輪」或「下載戰報小卡」</div>
+        <div class="draft-log">${draft.log}</div>
+      </div>
+    `;
+  } else if (side && !isHuman(side)) {
+    bodyHtml = `
+      <div class="draft-prompt-head" style="margin-bottom:0">
+        <div class="draft-prompt-title">🤖 電腦 AI【${clanName}】正在思考出牌中…</div>
+        <div class="draft-log">${draft.log}</div>
+      </div>
+    `;
+  } else if (draft.stage === "choose_cp") {
+    const rec = aiPickCounterPick(side);
+    bodyHtml = `
+      <div class="draft-prompt-head">
+        <div class="draft-prompt-title">👑 請【${clanName}（優先權方）】選擇要拿哪一組的後手權：</div>
+        <div class="draft-log">${draft.log}</div>
+      </div>
+      <div class="draft-choice-row">
+        <button class="btn ${rec === "g1" ? "btn-primary" : "btn-secondary"}" data-cp="g1" type="button">
+          選擇【一年級後手權】${rec === "g1" ? "（AI 推薦）" : ""}
+        </button>
+        <button class="btn ${rec === "g2" ? "btn-primary" : "btn-secondary"}" data-cp="g2" type="button">
+          選擇【二年級後手權】${rec === "g2" ? "（AI 推薦）" : ""}
+        </button>
+      </div>
+    `;
+  } else if (draft.stage === "blind_g1") {
+    const pool = PLAYERS.filter(p => p.clan === teamOf(side) && p.grade === 1);
+    bodyHtml = `
+      <div class="draft-prompt-head">
+        <div class="draft-prompt-title">🃏 請【${clanName}】點選 1 位一年級選手，盲交放上「一年級前鋒（1 分）」：</div>
+        <div class="draft-log">${draft.log}</div>
+      </div>
+      <div class="draft-candidates">
+        ${pool.map(p => `
+          <button class="cand-card" data-pick="${p.id}" type="button">
+            <div class="avatar-chip-img"><img src="${p.sprite}" alt="${p.name}" /></div>
+            <div class="cand-meta">
+              <div class="cand-name">${p.name}</div>
+              <div class="cand-sub">${p.char}・循環賽 ${p.rr}・${p.rank.split(" ")[0]}</div>
+              <div class="cand-hint">點此蓋牌派上「一年級前鋒」</div>
+            </div>
+          </button>
+        `).join("")}
+      </div>
+    `;
+  } else if (draft.stage === "g2_first" || draft.stage === "g2_second") {
+    const isSecond = draft.stage === "g2_second";
+    const pool = PLAYERS.filter(p => p.clan === teamOf(side) && p.grade === 2);
+    const oppLine = lineOf(otherSide(side));
+    bodyHtml = `
+      <div class="draft-prompt-head">
+        <div class="draft-prompt-title">${isSecond ? "🎯 後手反抓！" : "🃏 先手亮牌："}請【${clanName}】點選擔任「二年級前鋒（1 分）」的選手（另一位自動擔任 2 分大將）：</div>
+        <div class="draft-log">${draft.log}</div>
+      </div>
+      <div class="draft-candidates">
+        ${pool.map(p => {
+          const other = pool.find(x => x.id !== p.id);
+          let hint = `前鋒 ${p.name} (1分) ＋ 大將 ${other.name} (2分)`;
+          if (isSecond) {
+            const pF = getPairWin(p.id, oppLine[1]).toFixed(1);
+            const pA = getPairWin(other.id, oppLine[3]).toFixed(1);
+            hint = `對 ${PLAYER_BY_ID[oppLine[1]].name} ${pF}% ｜ ${other.name}對 ${PLAYER_BY_ID[oppLine[3]].name} ${pA}%`;
+          }
+          return `
+            <button class="cand-card" data-front="${p.id}" data-ace="${other.id}" data-grade="2" type="button">
+              <div class="avatar-chip-img"><img src="${p.sprite}" alt="${p.name}" /></div>
+              <div class="cand-meta">
+                <div class="cand-name">${p.name}（打 1 分前鋒）</div>
+                <div class="cand-sub">${p.char}・循環賽 ${p.rr}・${p.rank.split(" ")[0]}</div>
+                <div class="cand-hint">${hint}</div>
+              </div>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } else if (draft.stage === "g1_first" || draft.stage === "g1_second") {
+    const isSecond = draft.stage === "g1_second";
+    const myLine = lineOf(side);
+    const pool = PLAYERS.filter(p => p.clan === teamOf(side) && p.grade === 1 && p.id !== myLine[0]);
+    const oppLine = lineOf(otherSide(side));
+    bodyHtml = `
+      <div class="draft-prompt-head">
+        <div class="draft-prompt-title">${isSecond ? "🎯 決勝後手反抓！" : "🃏 先手亮牌："}請【${clanName}】點選擔任「一年級中堅（1 分）」的選手（另一位自動擔任 2 分大將）：</div>
+        <div class="draft-log">${draft.log}</div>
+      </div>
+      <div class="draft-candidates">
+        ${pool.map(p => {
+          const other = pool.find(x => x.id !== p.id);
+          let hint = `中堅 ${p.name} (1分) ＋ 大將 ${other.name} (2分)`;
+          if (isSecond) {
+            const pM = getPairWin(p.id, oppLine[2]).toFixed(1);
+            const pA = getPairWin(other.id, oppLine[4]).toFixed(1);
+            hint = `對 ${PLAYER_BY_ID[oppLine[2]].name} ${pM}% ｜ ${other.name}對 ${PLAYER_BY_ID[oppLine[4]].name} ${pA}%`;
+          }
+          return `
+            <button class="cand-card" data-front="${p.id}" data-ace="${other.id}" data-grade="1" type="button">
+              <div class="avatar-chip-img"><img src="${p.sprite}" alt="${p.name}" /></div>
+              <div class="cand-meta">
+                <div class="cand-name">${p.name}（打 1 分中堅）</div>
+                <div class="cand-sub">${p.char}・循環賽 ${p.rr}・${p.rank.split(" ")[0]}</div>
+                <div class="cand-hint">${hint}</div>
+              </div>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  el.innerHTML = stepsHtml + bodyHtml;
+
+  el.querySelectorAll("[data-cp]").forEach(b => b.addEventListener("click", () => chooseCounterPick(b.dataset.cp)));
+  el.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => commitBlindPick(side, b.dataset.pick)));
+  el.querySelectorAll("[data-front]").forEach(b => b.addEventListener("click", () => commitPairPick(side, Number(b.dataset.grade), b.dataset.front, b.dataset.ace)));
+}
+
+function renderSimulator() {
+  const cA = CLANS[simA], cB = CLANS[simB];
+  const complete = isLineupComplete();
+
+  // Priority badges + mode buttons visibility
+  document.getElementById("badgePriorityA").innerHTML = prioritySide === "A" ? `<span class="prio-badge">👑 優先權</span>` : "";
+  document.getElementById("badgePriorityB").innerHTML = prioritySide === "B" ? `<span class="prio-badge">👑 優先權</span>` : "";
+  document.getElementById("ctrlModeWrap").hidden = simMode !== "draft";
+  document.getElementById("btnSwapPriority").hidden = simMode !== "draft";
+  document.getElementById("btnRestartDraft").hidden = simMode !== "draft";
+  document.getElementById("btnAutoBest").hidden = simMode !== "quick";
+  document.getElementById("quickHint").hidden = simMode !== "quick";
+
+  document.getElementById("btnSimPlay").disabled = !complete;
+  document.getElementById("btnExportCard").disabled = !complete;
+  document.getElementById("btnCopyReport").disabled = !complete;
+  document.getElementById("btnResetRoll").disabled = !lastRoll;
+
+  const cpTagA = draft.cpG1 === "A" ? `<span class="cp-pill">一年級後手權</span>` : draft.cpG2 === "A" ? `<span class="cp-pill">二年級後手權</span>` : "";
+  const cpTagB = draft.cpG1 === "B" ? `<span class="cp-pill">一年級後手權</span>` : draft.cpG2 === "B" ? `<span class="cp-pill">二年級後手權</span>` : "";
+  const ctrlTagA = simMode === "draft" ? `<span class="role-tag-pill">${isHuman("A") ? "👤 手動" : "🤖 電腦"}</span>` : "";
+  const ctrlTagB = simMode === "draft" ? `<span class="role-tag-pill">${isHuman("B") ? "👤 手動" : "🤖 電腦"}</span>` : "";
+
+  if (complete) {
+    const probs = SLOT_DEFS.map((_, i) => getPairWin(lineA[i], lineB[i]) / 100);
+    const { winA, expA, expB } = calcExactSeriesWin(probs);
+    const winB = 100 - winA;
+    document.getElementById("simSummary").innerHTML = `
+      <div class="sim-sum-top">
+        <div class="sim-sum-side">
+          <img src="${cA.badge}" alt="${cA.name}" />
+          <div>
+            <div style="font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${cA.name} ${ctrlTagA} ${cpTagA}</div>
+            <div class="sim-sum-pct left-col">${winA.toFixed(1)}%</div>
+          </div>
+        </div>
+        <div class="sim-sum-mid">
+          <span class="muted" style="font-size:0.8rem;">目前排陣預期比分</span>
+          <strong>${expA.toFixed(2)} : ${expB.toFixed(2)}</strong>
+          <span class="muted" style="font-size:0.76rem;">先拿 4 分晉級</span>
+        </div>
+        <div class="sim-sum-side right">
+          <img src="${cB.badge}" alt="${cB.name}" />
+          <div>
+            <div style="font-weight:800;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;">${cpTagB} ${ctrlTagB} ${cB.name}</div>
+            <div class="sim-sum-pct">${winB.toFixed(1)}%</div>
+          </div>
+        </div>
+      </div>
+      <div class="prob-split-bar" style="margin-bottom:0">
+        <span class="bar-left" style="width:${winA}%"></span>
+        <span class="bar-right" style="width:${winB}%"></span>
+      </div>
+    `;
+  } else {
+    const revealed = SLOT_DEFS.filter((_, i) => lineA[i] && lineB[i]).length;
+    document.getElementById("simSummary").innerHTML = `
+      <div class="sim-sum-top" style="margin-bottom:0">
+        <div class="sim-sum-side">
+          <img src="${cA.badge}" alt="${cA.name}" />
+          <div>
+            <div style="font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${cA.name} ${ctrlTagA} ${cpTagA}</div>
+            <div class="muted" style="font-size:0.82rem;">${prioritySide === "A" ? "👑 優先權（高種子）" : "挑戰方（低種子）"}</div>
+          </div>
+        </div>
+        <div class="sim-sum-mid">
+          <span class="muted" style="font-size:0.8rem;">實際亮牌進度</span>
+          <strong>${revealed} / 5 棒已亮牌</strong>
+          <span class="muted" style="font-size:0.76rem;">全 5 棒亮牌後顯示整輪勝率</span>
+        </div>
+        <div class="sim-sum-side right">
+          <img src="${cB.badge}" alt="${cB.name}" />
+          <div>
+            <div style="font-weight:800;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;">${cpTagB} ${ctrlTagB} ${cB.name}</div>
+            <div class="muted" style="font-size:0.82rem;">${prioritySide === "B" ? "👑 優先權（高種子）" : "挑戰方（低種子）"}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  const stateEl = document.getElementById("simSelectionState");
+  if (stateEl) {
+    if (selectedSlot) {
+      const pSel = PLAYER_BY_ID[(selectedSlot.side === "A" ? lineA : lineB)[selectedSlot.idx]];
+      stateEl.innerHTML = `已選取 <strong>${pSel.name}</strong>，請點擊同側另一位${selectedSlot.grade === 1 ? "一年級" : "二年級"}棒次互換`;
+    } else {
+      stateEl.textContent = "拖曳或點擊頭像即可快速互換棒次";
+    }
+  }
 
   const playResEl = document.getElementById("simPlayResult");
-  if (lastRoll) {
+  if (lastRoll && complete) {
     const winnerName = lastRoll.scoreA >= 4 ? cA.name : cB.name;
     playResEl.hidden = false;
     playResEl.innerHTML = `
       <div>
         <strong>🎲 單輪模擬戰果：${winnerName} 率先搶下 4 分晉級！</strong>
-        <div class="muted" style="font-size:0.82rem;">依各棒真實校正勝率擲骰模擬（可重複點擊「模擬開打一輪」測試各種劇本）</div>
+        <div class="muted" style="font-size:0.82rem;">依各棒真實校正勝率擲骰模擬（可按「🔄 重置對戰」回到未對戰狀態）</div>
       </div>
       <div class="res-score">${cA.name} ${lastRoll.scoreA} : ${lastRoll.scoreB} ${cB.name}</div>
     `;
@@ -595,17 +1058,71 @@ function renderSimulator() {
     playResEl.hidden = true;
   }
 
+  renderDraftConsole();
+
   const slotsEl = document.getElementById("simSlots");
+  const canDrag = simMode === "quick";
   slotsEl.innerHTML = SLOT_DEFS.map((sd, idx) => {
-    const pA = PLAYER_BY_ID[lineA[idx]];
-    const pB = PLAYER_BY_ID[lineB[idx]];
-    const pctA = getPairWin(pA.id, pB.id);
+    const idA = lineA[idx], idB = lineB[idx];
+    const pA = idA ? PLAYER_BY_ID[idA] : null;
+    const pB = idB ? PLAYER_BY_ID[idB] : null;
+    const bothReady = Boolean(pA && pB);
+    const pctA = bothReady ? getPairWin(pA.id, pB.id) : 50;
     const pctB = +(100 - pctA).toFixed(1);
-    const selA = selectedSlot && selectedSlot.side === "A" && selectedSlot.idx === idx;
-    const selB = selectedSlot && selectedSlot.side === "B" && selectedSlot.idx === idx;
-    const outHtml = lastRoll
+    const selA = canDrag && selectedSlot && selectedSlot.side === "A" && selectedSlot.idx === idx;
+    const selB = canDrag && selectedSlot && selectedSlot.side === "B" && selectedSlot.idx === idx;
+    const outHtml = (lastRoll && bothReady)
       ? `<div class="slot-outcome ${lastRoll.winners[idx] === "A" ? "win-a" : "win-b"}">${lastRoll.winners[idx] === "A" ? `${cA.name} +${sd.pts}` : `${cB.name} +${sd.pts}`}</div>`
       : "";
+
+    const renderFighterBox = (side, p, isSel) => {
+      const sideCls = side === "B" ? "right" : "";
+      if (p) {
+        return `
+          <div class="drop-zone ${sideCls} ${isSel ? "is-selected" : ""}" draggable="${canDrag}" data-side="${side}" data-idx="${idx}" data-grade="${sd.grade}" title="${canDrag ? "拖曳或點擊互換棒次" : ""}">
+            ${canDrag ? `<span class="drag-grip" aria-hidden="true">⋮⋮</span>` : ""}
+            <div class="avatar-chip-img"><img src="${p.sprite}" alt="${p.name}" /></div>
+            <div class="fighter-info">
+              <div class="fighter-name">${p.name}</div>
+              <div class="fighter-sub">${p.char}・循環賽 ${p.rr}・${p.rank.split(" ")[0]}</div>
+            </div>
+          </div>
+        `;
+      }
+      // Check secret blind pick hidden card on Slot 0
+      if (idx === 0 && simMode === "draft" && draft.stage === "blind_g1") {
+        const hasBlind = side === "A" ? Boolean(draft.blindA) : Boolean(draft.blindB);
+        if (hasBlind) {
+          return `<div class="drop-zone ${sideCls} is-hidden-card">🔒 已蓋牌鎖定（等雙方完成後同步翻牌）</div>`;
+        }
+      }
+      const actor = getActiveActorSide();
+      const isTarget =
+        simMode === "draft" && actor === side && (
+          (draft.stage === "blind_g1" && idx === 0) ||
+          ((draft.stage === "g2_first" || draft.stage === "g2_second") && (idx === 1 || idx === 3)) ||
+          ((draft.stage === "g1_first" || draft.stage === "g1_second") && (idx === 2 || idx === 4))
+        );
+      return `<div class="drop-zone ${sideCls} is-empty ${isTarget ? "is-target" : ""}">${isTarget ? "👆 等待亮牌指派" : "尚未亮牌"}</div>`;
+    };
+
+    const midHtml = bothReady ? `
+      <div class="sim-mid-prob">
+        <div class="sim-mid-nums">
+          <span class="p-left">${pctA.toFixed(1)}%</span>
+          <span class="p-right">${pctB.toFixed(1)}%</span>
+        </div>
+        <div class="mini-bar">
+          <span class="bar-left" style="width:${pctA}%"></span>
+          <span class="bar-right" style="width:${pctB}%"></span>
+        </div>
+        ${outHtml}
+      </div>
+    ` : `
+      <div class="sim-mid-prob">
+        <span class="muted" style="font-size:0.78rem;font-weight:700;">等待雙方亮牌</span>
+      </div>
+    `;
 
     return `
       <div class="sim-row ${sd.pts === 2 ? "is-two" : ""}">
@@ -613,104 +1130,77 @@ function renderSimulator() {
           <strong>${sd.label}</strong>
           <span>${sd.pts} 分戰</span>
         </div>
-
-        <div class="drop-zone ${selA ? "is-selected" : ""}" draggable="true" data-side="A" data-idx="${idx}" data-grade="${sd.grade}" title="拖曳或點擊互換棒次">
-          <span class="drag-grip" aria-hidden="true">⋮⋮</span>
-          <div class="avatar-chip-img"><img src="${pA.sprite}" alt="${pA.name}" /></div>
-          <div class="fighter-info">
-            <div class="fighter-name">${pA.name}</div>
-            <div class="fighter-sub">${pA.char}・循環賽 ${pA.rr}・${pA.rank.split(" ")[0]}</div>
-          </div>
-        </div>
-
-        <div class="sim-mid-prob">
-          <div class="sim-mid-nums">
-            <span class="p-left">${pctA.toFixed(1)}%</span>
-            <span class="p-right">${pctB.toFixed(1)}%</span>
-          </div>
-          <div class="mini-bar">
-            <span class="bar-left" style="width:${pctA}%"></span>
-            <span class="bar-right" style="width:${pctB}%"></span>
-          </div>
-          ${outHtml}
-        </div>
-
-        <div class="drop-zone right ${selB ? "is-selected" : ""}" draggable="true" data-side="B" data-idx="${idx}" data-grade="${sd.grade}" title="拖曳或點擊互換棒次">
-          <span class="drag-grip" aria-hidden="true">⋮⋮</span>
-          <div class="avatar-chip-img"><img src="${pB.sprite}" alt="${pB.name}" /></div>
-          <div class="fighter-info">
-            <div class="fighter-name">${pB.name}</div>
-            <div class="fighter-sub">${pB.char}・循環賽 ${pB.rr}・${pB.rank.split(" ")[0]}</div>
-          </div>
-        </div>
+        ${renderFighterBox("A", pA, selA)}
+        ${midHtml}
+        ${renderFighterBox("B", pB, selB)}
       </div>
     `;
   }).join("");
 
-  if (selectedSlot) applyDragHighlights(selectedSlot);
+  if (canDrag) {
+    if (selectedSlot) applyDragHighlights(selectedSlot);
+    slotsEl.querySelectorAll(".drop-zone").forEach(zone => {
+      const side = zone.dataset.side;
+      const idx = Number(zone.dataset.idx);
+      const grade = Number(zone.dataset.grade);
 
-  slotsEl.querySelectorAll(".drop-zone").forEach(zone => {
-    const side = zone.dataset.side;
-    const idx = Number(zone.dataset.idx);
-    const grade = Number(zone.dataset.grade);
-
-    // HTML5 Drag & Drop
-    zone.addEventListener("dragstart", e => {
-      dragState = { side, idx, grade };
-      selectedSlot = null;
-      zone.classList.add("is-dragging");
-      e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/plain", `${side}:${idx}`);
-      setTimeout(() => applyDragHighlights(dragState), 0);
-    });
-    zone.addEventListener("dragend", () => {
-      zone.classList.remove("is-dragging");
-      dragState = null;
-      applyDragHighlights(null);
-    });
-    zone.addEventListener("dragover", e => {
-      if (!dragState) return;
-      if (dragState.side === side && dragState.grade === grade && dragState.idx !== idx) {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = "move";
-        zone.classList.add("drag-over");
-      }
-    });
-    zone.addEventListener("dragleave", () => {
-      zone.classList.remove("drag-over");
-    });
-    zone.addEventListener("drop", e => {
-      e.preventDefault();
-      zone.classList.remove("drag-over");
-      if (dragState && dragState.side === side && dragState.grade === grade && dragState.idx !== idx) {
-        swapSlots(side, dragState.idx, idx);
+      zone.addEventListener("dragstart", e => {
+        dragState = { side, idx, grade };
+        selectedSlot = null;
+        zone.classList.add("is-dragging");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", `${side}:${idx}`);
+        setTimeout(() => applyDragHighlights(dragState), 0);
+      });
+      zone.addEventListener("dragend", () => {
+        zone.classList.remove("is-dragging");
         dragState = null;
-        renderSimulator();
-      }
-    });
-
-    // Click / Tap-to-swap (super friendly on mobile!)
-    zone.addEventListener("click", () => {
-      if (!selectedSlot) {
+        applyDragHighlights(null);
+      });
+      zone.addEventListener("dragover", e => {
+        if (!dragState) return;
+        if (dragState.side === side && dragState.grade === grade && dragState.idx !== idx) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          zone.classList.add("drag-over");
+        }
+      });
+      zone.addEventListener("dragleave", () => {
+        zone.classList.remove("drag-over");
+      });
+      zone.addEventListener("drop", e => {
+        e.preventDefault();
+        zone.classList.remove("drag-over");
+        if (dragState && dragState.side === side && dragState.grade === grade && dragState.idx !== idx) {
+          swapSlots(side, dragState.idx, idx);
+          dragState = null;
+          renderSimulator();
+        }
+      });
+      zone.addEventListener("click", () => {
+        if (!selectedSlot) {
+          selectedSlot = { side, idx, grade };
+          renderSimulator();
+          return;
+        }
+        if (selectedSlot.side === side && selectedSlot.idx === idx) {
+          selectedSlot = null;
+          renderSimulator();
+          return;
+        }
+        if (selectedSlot.side === side && selectedSlot.grade === grade) {
+          swapSlots(side, selectedSlot.idx, idx);
+          selectedSlot = null;
+          renderSimulator();
+          return;
+        }
         selectedSlot = { side, idx, grade };
         renderSimulator();
-        return;
-      }
-      if (selectedSlot.side === side && selectedSlot.idx === idx) {
-        selectedSlot = null;
-        renderSimulator();
-        return;
-      }
-      if (selectedSlot.side === side && selectedSlot.grade === grade) {
-        swapSlots(side, selectedSlot.idx, idx);
-        selectedSlot = null;
-        renderSimulator();
-        return;
-      }
-      selectedSlot = { side, idx, grade };
-      renderSimulator();
+      });
     });
-  });
+  } else {
+    maybeTriggerAiTurn();
+  }
 }
 
 // ==================== 3b. CANVAS PNG BATTLE REPORT CARD ====================
@@ -949,7 +1439,7 @@ async function exportBattleReportCard() {
   ctx.textAlign = "left";
   ctx.fillStyle = "#71717A";
   ctx.font = "600 14px 'Noto Sans TC', sans-serif";
-  ctx.fillText("數據同步自 rengui.wenlobong.net（2026/12/31 14:36）", 44, H - 24);
+  ctx.fillText("數據同步自 rengui.wenlobong.net（2027/01/01 複核最新快照）", 44, H - 24);
 
   ctx.textAlign = "right";
   ctx.fillStyle = "#111111";

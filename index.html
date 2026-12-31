@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <!-- Sticky Top Nav -->
@@ -66,7 +66,7 @@
         <img src="assets/hero_24.webp" alt="人鬼師徒 S5 四大門派 24 人全員集結" />
         <div class="hero-caption">
           <span>四大門派・4 位導師 × 20 位實況主</span>
-          <span>牌位同步：2026/12/31 14:36</span>
+          <span>官方牌位核對：2027/01/01 06:37</span>
         </div>
       </div>
     </div>
@@ -189,29 +189,43 @@
     </div>
   </section>
 
-  <!-- Section 4: Drag-and-Drop Simulator -->
+  <!-- Section 4: Authentic Card-Reveal Draft + Drag-and-Drop Simulator -->
   <section id="simulator" class="section">
     <div class="container">
       <div class="section-head">
         <span class="kicker">INTERACTIVE SIMULATOR</span>
-        <h2>拖曳人頭・1-1-1-2-2 排點對決模擬器</h2>
-        <p class="muted">直接拖曳同組別選手頭像互換棒次（手機可直接點一下選手再點目標棒次交換），即時精算 32 種勝負組合下的整輪勝率。</p>
+        <h2>1-1-1-2-2 實際亮牌博弈 &amp; 排點模擬器</h2>
+        <p class="muted">完整還原總決賽真實亮牌流程：優先權選後手權 → 一年級盲交 → 逐棒放人反抓，可自由指定手動或電腦 AI 自動指派。</p>
+      </div>
+
+      <div class="mode-switch-bar">
+        <div class="seg-group" role="tablist" aria-label="模擬器模式">
+          <button id="tabModeDraft" class="seg-btn active" type="button">🃏 實際亮牌博弈模式</button>
+          <button id="tabModeQuick" class="seg-btn" type="button">⚡ 快速拖曳排點模式</button>
+        </div>
+        <div id="ctrlModeWrap" class="seg-group" aria-label="控制方設定">
+          <button class="seg-btn active" data-ctrl="humanA" type="button">手動左側 vs 電腦右側</button>
+          <button class="seg-btn" data-ctrl="humanB" type="button">電腦左側 vs 手動右側</button>
+          <button class="seg-btn" data-ctrl="both" type="button">雙邊手動</button>
+        </div>
       </div>
 
       <div class="sim-controls">
         <div class="sim-team-picker">
-          <label for="simTeamA">左側門派（紅標）</label>
+          <label for="simTeamA">左側門派（紅標）<span id="badgePriorityA" class="prio-inline"></span></label>
           <select id="simTeamA"></select>
         </div>
         <div class="sim-action-btns">
+          <button id="btnSwapPriority" class="btn btn-secondary" type="button" title="預設依種子序自動決定優先權，也可手動互換測試">⇄ 互換優先權</button>
+          <button id="btnRestartDraft" class="btn btn-secondary" type="button">↺ 重新亮牌</button>
           <button id="btnSimPlay" class="btn btn-primary" type="button">🎲 模擬開打一輪</button>
           <button id="btnResetRoll" class="btn btn-secondary" type="button" disabled>🔄 重置對戰</button>
-          <button id="btnAutoBest" class="btn btn-secondary" type="button">套用 AI 最佳排陣</button>
+          <button id="btnAutoBest" class="btn btn-secondary" type="button" hidden>套用 AI 最佳排陣</button>
           <button id="btnExportCard" class="btn btn-secondary" type="button">🖼️ 下載戰報小卡</button>
           <button id="btnCopyReport" class="btn btn-secondary" type="button">📋 複製文字</button>
         </div>
         <div class="sim-team-picker">
-          <label for="simTeamB">右側門派（黑標）</label>
+          <label for="simTeamB">右側門派（黑標）<span id="badgePriorityB" class="prio-inline"></span></label>
           <select id="simTeamB"></select>
         </div>
       </div>
@@ -219,7 +233,11 @@
       <div id="simSummary" class="sim-summary"></div>
       <div id="simPlayResult" class="sim-play-result" hidden></div>
 
-      <div class="sim-hint">
+      <!-- Draft Stage Prompt + Candidate Picker (shown in Draft mode) -->
+      <div id="draftConsole" class="draft-console"></div>
+
+      <!-- Quick-mode hint (shown in Quick mode) -->
+      <div id="quickHint" class="sim-hint" hidden>
         <span><strong>操作提示：</strong>按住任意選手頭像卡片拖到同側、同組別棒次即可自動互換（一年級 ↔ 一年級、二年級 ↔ 二年級，系統自動防重複）。</span>
         <span id="simSelectionState">點選或拖曳頭像開始排點</span>
       </div>
@@ -234,7 +252,7 @@
       <div class="section-head">
         <span class="kicker">FULL 24-CHARACTER ROSTER</span>
         <h2>四大門派 24 位選手全立繪戰力牆</h2>
-        <p class="muted">收錄 4 位導師與 20 位參賽實況主（最新牌位同步自 <a class="inline-link" href="https://rengui.wenlobong.net/" target="_blank" rel="noopener noreferrer">人鬼師徒 S5 官方榜單 ↗</a>：2026/12/31 14:36，含 EP.02 KOF 與 EP.03–04 循環賽數據）。</p>
+        <p class="muted">收錄 4 位導師與 20 位參賽實況主（最新牌位同步自 <a class="inline-link" href="https://rengui.wenlobong.net/" target="_blank" rel="noopener noreferrer">人鬼師徒 S5 官方榜單 ↗</a>：官方最新快照 2026/12/31，2027/01/01 06:37 複核確認）。</p>
       </div>
 
       <div class="roster-filters">
@@ -258,10 +276,10 @@
   <footer class="footer">
     <div class="container footer-inner">
       <p><strong>《人鬼師徒 S5：格鬥大祭》總決賽 AI 預測分析戰情室</strong></p>
-      <p class="muted">數據來源：<a class="inline-link" href="https://rengui.wenlobong.net/" target="_blank" rel="noopener noreferrer">人鬼師徒 S5 官方戰績網（rengui.wenlobong.net）</a>（同步時間 2026/12/31 14:36）｜2027/01/03（日）17:00-22:00 台北松山文創園區 4 號倉庫｜玩樂幫 Twitch 直播</p>
+      <p class="muted">數據來源：<a class="inline-link" href="https://rengui.wenlobong.net/" target="_blank" rel="noopener noreferrer">人鬼師徒 S5 官方戰績網（rengui.wenlobong.net）</a>（2027/01/01 06:37 複核官方最新快照）｜2027/01/03（日）17:00-22:00 台北松山文創園區 4 號倉庫｜玩樂幫 Twitch 直播</p>
     </div>
   </footer>
 
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

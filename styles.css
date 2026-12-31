@@ -604,7 +604,202 @@ body {
   justify-content: flex-end;
 }
 
-/* ==================== DRAG & DROP SIMULATOR ==================== */
+/* ==================== DRAG & DROP + LIVE DRAFT SIMULATOR ==================== */
+.mode-switch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.seg-group {
+  display: inline-flex;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.seg-btn {
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  border-radius: 7px;
+  padding: 7px 13px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.seg-btn:hover { color: var(--text); }
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.prio-inline {
+  margin-left: 6px;
+}
+.prio-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+.role-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.cp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--text);
+  color: #FFFFFF;
+}
+
+.draft-console {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+.draft-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.d-step {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-tertiary);
+  text-align: center;
+}
+.d-step.done {
+  background: var(--surface-muted);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.d-step.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+.draft-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.draft-prompt-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.draft-log {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+.draft-choice-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.draft-candidates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.cand-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.14s, background 0.14s, transform 0.12s;
+}
+.cand-card:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-2px);
+}
+.cand-card .cand-meta { flex: 1; min-width: 0; }
+.cand-card .cand-name { font-size: 0.96rem; font-weight: 800; color: var(--text); }
+.cand-card .cand-sub { font-size: 0.76rem; color: var(--text-tertiary); }
+.cand-card .cand-hint {
+  margin-top: 4px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.drop-zone.is-empty {
+  border-style: dashed;
+  background: var(--bg);
+  cursor: default;
+  justify-content: center;
+  min-height: 86px;
+  color: var(--text-tertiary);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.drop-zone.is-empty.is-target {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.drop-zone.is-hidden-card {
+  background: #18181B;
+  border-color: #27272A;
+  color: #FAFAFA;
+  justify-content: center;
+  min-height: 86px;
+  cursor: default;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+@media (max-width: 780px) {
+  .draft-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 .sim-action-btns {
   display: flex;
   gap: 8px;
