@@ -216,6 +216,11 @@ body {
   background: var(--surface-muted);
   border-color: #A1A1AA;
 }
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+}
 
 /* Sections */
 .section {

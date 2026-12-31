@@ -432,12 +432,31 @@ function initSimulator() {
     lastRoll = null;
     renderSimulator();
   });
+  document.getElementById("btnResetRoll").addEventListener("click", () => {
+    lastRoll = null;
+    renderSimulator();
+  });
   document.getElementById("btnAutoBest").addEventListener("click", () => {
     lineA = [...BEST_LINEUP[simA]];
     lineB = [...BEST_LINEUP[simB]];
     selectedSlot = null;
     lastRoll = null;
     renderSimulator();
+  });
+  document.getElementById("btnExportCard").addEventListener("click", async () => {
+    const btn = document.getElementById("btnExportCard");
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "繪製小卡中…";
+    try {
+      await exportBattleReportCard();
+      btn.textContent = "✅ 已下載 PNG 小卡";
+      setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 2000);
+    } catch (err) {
+      console.error(err);
+      btn.textContent = "⚠️ 匯出失敗";
+      setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 2000);
+    }
   });
   document.getElementById("btnSimPlay").addEventListener("click", () => {
     const pts = [1, 1, 1, 2, 2];
@@ -472,8 +491,8 @@ function initSimulator() {
     ];
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
-      btn.textContent = "✅ 已複製！可貼聊天室";
-      setTimeout(() => { btn.textContent = "📋 複製排點戰報"; }, 2200);
+      btn.textContent = "✅ 已複製！";
+      setTimeout(() => { btn.textContent = "📋 複製文字"; }, 2200);
     } catch {
       window.prompt("請手動複製下方戰報：", lines.join("\n"));
     }
@@ -557,6 +576,9 @@ function renderSimulator() {
       <span class="bar-right" style="width:${winB}%"></span>
     </div>
   `;
+
+  const resetBtn = document.getElementById("btnResetRoll");
+  if (resetBtn) resetBtn.disabled = !lastRoll;
 
   const playResEl = document.getElementById("simPlayResult");
   if (lastRoll) {
@@ -689,6 +711,256 @@ function renderSimulator() {
       renderSimulator();
     });
   });
+}
+
+// ==================== 3b. CANVAS PNG BATTLE REPORT CARD ====================
+function loadCanvasImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawImgContainBottom(ctx, img, boxX, boxY, boxW, boxH) {
+  const scale = Math.min(boxW / img.width, boxH / img.height);
+  const dw = img.width * scale;
+  const dh = img.height * scale;
+  ctx.drawImage(img, boxX + (boxW - dw) / 2, boxY + (boxH - dh), dw, dh);
+}
+
+async function exportBattleReportCard() {
+  const cA = CLANS[simA], cB = CLANS[simB];
+  const probs = SLOT_DEFS.map((_, i) => getPairWin(lineA[i], lineB[i]) / 100);
+  const { winA, expA, expB } = calcExactSeriesWin(probs);
+  const winB = 100 - winA;
+
+  // Preload both clan badges + all 10 player sprites
+  const [badgeA, badgeB, spritesA, spritesB] = await Promise.all([
+    loadCanvasImage(cA.badge),
+    loadCanvasImage(cB.badge),
+    Promise.all(lineA.map(id => loadCanvasImage(PLAYER_BY_ID[id].sprite))),
+    Promise.all(lineB.map(id => loadCanvasImage(PLAYER_BY_ID[id].sprite)))
+  ]);
+
+  const W = 1200, H = 900;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  // Off-white Stripe/Linear background
+  ctx.fillStyle = "#FAFAFA";
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle top crimson rule
+  ctx.fillStyle = "#DC2626";
+  ctx.fillRect(0, 0, W, 6);
+
+  // Header
+  drawRoundedRect(ctx, 44, 30, 44, 28, 6);
+  ctx.fillStyle = "#111111";
+  ctx.fill();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "900 15px 'Inter', 'Noto Sans TC', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("S5", 66, 44);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#111111";
+  ctx.font = "900 22px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+  ctx.fillText("《人鬼師徒 S5：格鬥大祭》1-1-1-2-2 排點預測戰報", 100, 44);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#71717A";
+  ctx.font = "600 15px 'Inter', 'Noto Sans TC', sans-serif";
+  ctx.fillText("2027/01/03 17:00 松菸 4 號倉庫", W - 44, 44);
+
+  // Summary Scoreboard Card
+  drawRoundedRect(ctx, 44, 78, W - 88, 134, 16);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fill();
+  ctx.strokeStyle = lastRoll ? "#FECACA" : "#E5E5E5";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Left Team
+  drawImgContainBottom(ctx, badgeA, 70, 96, 62, 62);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#111111";
+  ctx.font = "900 24px 'Noto Sans TC', sans-serif";
+  ctx.fillText(cA.name, 146, 114);
+  ctx.fillStyle = "#DC2626";
+  ctx.font = "900 34px 'Inter', 'Noto Sans TC', sans-serif";
+  ctx.fillText(`${winA.toFixed(1)}%`, 146, 152);
+
+  // Right Team
+  drawImgContainBottom(ctx, badgeB, W - 132, 96, 62, 62);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#111111";
+  ctx.font = "900 24px 'Noto Sans TC', sans-serif";
+  ctx.fillText(cB.name, W - 146, 114);
+  ctx.fillStyle = "#111111";
+  ctx.font = "900 34px 'Inter', 'Noto Sans TC', sans-serif";
+  ctx.fillText(`${winB.toFixed(1)}%`, W - 146, 152);
+
+  // Center Expected Score or Simulated Score
+  ctx.textAlign = "center";
+  if (lastRoll) {
+    const winTeam = lastRoll.scoreA >= 4 ? cA.name : cB.name;
+    drawRoundedRect(ctx, W / 2 - 110, 92, 220, 26, 999);
+    ctx.fillStyle = "#FEF2F2";
+    ctx.fill();
+    ctx.fillStyle = "#DC2626";
+    ctx.font = "800 13px 'Noto Sans TC', sans-serif";
+    ctx.fillText(`模擬實戰結果・${winTeam} 晉級`, W / 2, 105);
+
+    ctx.fillStyle = "#111111";
+    ctx.font = "900 40px 'Inter', 'Noto Sans TC', sans-serif";
+    ctx.fillText(`${lastRoll.scoreA}  :  ${lastRoll.scoreB}`, W / 2, 147);
+  } else {
+    ctx.fillStyle = "#71717A";
+    ctx.font = "700 14px 'Noto Sans TC', sans-serif";
+    ctx.fillText("預期比分（先拿 4 分晉級）", W / 2, 108);
+    ctx.fillStyle = "#111111";
+    ctx.font = "900 34px 'Inter', 'Noto Sans TC', sans-serif";
+    ctx.fillText(`${expA.toFixed(2)}  :  ${expB.toFixed(2)}`, W / 2, 148);
+  }
+
+  // Split probability bar
+  const barX = 70, barY = 186, barW = W - 140, barH = 10;
+  drawRoundedRect(ctx, barX, barY, barW, barH, 5);
+  ctx.fillStyle = "#18181B";
+  ctx.fill();
+  drawRoundedRect(ctx, barX, barY, Math.max(10, barW * (winA / 100)), barH, 5);
+  ctx.fillStyle = "#DC2626";
+  ctx.fill();
+
+  // 5 Matchup Rows
+  const rowStartY = 232;
+  const rowH = 112;
+  const rowGap = 12;
+
+  SLOT_DEFS.forEach((sd, i) => {
+    const y = rowStartY + i * (rowH + rowGap);
+    const pA = PLAYER_BY_ID[lineA[i]];
+    const pB = PLAYER_BY_ID[lineB[i]];
+    const pctA = getPairWin(pA.id, pB.id);
+    const pctB = 100 - pctA;
+
+    drawRoundedRect(ctx, 44, y, W - 88, rowH, 14);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.strokeStyle = sd.pts === 2 ? "#FECACA" : "#E5E5E5";
+    ctx.lineWidth = sd.pts === 2 ? 1.8 : 1.2;
+    ctx.stroke();
+
+    // Slot badge
+    drawRoundedRect(ctx, 64, y + 20, 120, 72, 10);
+    ctx.fillStyle = sd.pts === 2 ? "#FEF2F2" : "#F4F4F5";
+    ctx.fill();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#111111";
+    ctx.font = "800 16px 'Noto Sans TC', sans-serif";
+    ctx.fillText(sd.label, 124, y + 44);
+    ctx.fillStyle = sd.pts === 2 ? "#DC2626" : "#52525B";
+    ctx.font = "900 15px 'Inter', 'Noto Sans TC', sans-serif";
+    ctx.fillText(`${sd.pts} 分戰`, 124, y + 70);
+
+    // Left Fighter Sprite + Info
+    drawRoundedRect(ctx, 206, y + 12, 82, 88, 10);
+    ctx.fillStyle = "#FAFAFA";
+    ctx.fill();
+    ctx.strokeStyle = "#E5E5E5";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    drawImgContainBottom(ctx, spritesA[i], 210, y + 16, 74, 80);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#111111";
+    ctx.font = "900 21px 'Noto Sans TC', sans-serif";
+    ctx.fillText(pA.name, 304, y + 44);
+    ctx.fillStyle = "#71717A";
+    ctx.font = "600 14px 'Noto Sans TC', sans-serif";
+    ctx.fillText(`${pA.char}・循環賽 ${pA.rr}`, 304, y + 72);
+
+    // Center Pairwise Prob + Optional Roll Outcome
+    const midX = 670;
+    const miniW = 190;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#DC2626";
+    ctx.font = "900 17px 'Inter', sans-serif";
+    ctx.fillText(`${pctA.toFixed(1)}%`, midX - miniW / 2, y + 36);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#111111";
+    ctx.fillText(`${pctB.toFixed(1)}%`, midX + miniW / 2, y + 36);
+
+    drawRoundedRect(ctx, midX - miniW / 2, y + 50, miniW, 8, 4);
+    ctx.fillStyle = "#18181B";
+    ctx.fill();
+    drawRoundedRect(ctx, midX - miniW / 2, y + 50, Math.max(8, miniW * (pctA / 100)), 8, 4);
+    ctx.fillStyle = "#DC2626";
+    ctx.fill();
+
+    if (lastRoll) {
+      const aWon = lastRoll.winners[i] === "A";
+      const lbl = aWon ? `${cA.name} +${sd.pts}` : `${cB.name} +${sd.pts}`;
+      drawRoundedRect(ctx, midX - 58, y + 70, 116, 26, 6);
+      ctx.fillStyle = aWon ? "#DC2626" : "#111111";
+      ctx.fill();
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "800 13px 'Noto Sans TC', sans-serif";
+      ctx.fillText(lbl, midX, y + 83);
+    }
+
+    // Right Fighter Sprite + Info
+    drawRoundedRect(ctx, W - 146, y + 12, 82, 88, 10);
+    ctx.fillStyle = "#FAFAFA";
+    ctx.fill();
+    ctx.strokeStyle = "#E5E5E5";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    drawImgContainBottom(ctx, spritesB[i], W - 142, y + 16, 74, 80);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#111111";
+    ctx.font = "900 21px 'Noto Sans TC', sans-serif";
+    ctx.fillText(pB.name, W - 162, y + 44);
+    ctx.fillStyle = "#71717A";
+    ctx.font = "600 14px 'Noto Sans TC', sans-serif";
+    ctx.fillText(`${pB.char}・循環賽 ${pB.rr}`, W - 162, y + 72);
+  });
+
+  // Footer
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#71717A";
+  ctx.font = "600 14px 'Noto Sans TC', sans-serif";
+  ctx.fillText("數據同步自 rengui.wenlobong.net（2026/12/31 14:36）", 44, H - 24);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#111111";
+  ctx.font = "700 14px 'Inter', sans-serif";
+  ctx.fillText("andyleeyuan.github.io/sf6-s5-finals-prediction", W - 44, H - 24);
+
+  // Trigger clean PNG download
+  const a = document.createElement("a");
+  a.download = `人鬼師徒S5_排點戰報_${cA.name}vs${cB.name}.png`;
+  a.href = canvas.toDataURL("image/png");
+  a.click();
 }
 
 // ==================== 4. 24-CHARACTER ROSTER ====================
