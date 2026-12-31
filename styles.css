@@ -733,6 +733,165 @@ body {
   border-radius: 8px;
   padding: 6px 12px;
 }
+.scout-tip {
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 10px;
+  padding: 9px 14px;
+  margin-bottom: 14px;
+}
+.scout-tip strong { color: var(--accent); }
+
+/* Personal Weight & Player Form Sandbox Panel */
+.weight-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+.wp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.wp-head h4 { font-size: 0.98rem; font-weight: 800; }
+.wp-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.wp-slider-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.wp-slider-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.wp-slider-top span.val { color: var(--accent); font-weight: 900; }
+.wp-slider-box input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.wp-slider-box small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+.wp-forms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.wp-team-col {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+.wp-team-col h5 {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+.wp-chip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wp-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.14s;
+}
+.wp-chip:hover { border-color: var(--accent); }
+.wp-chip-left { display: flex; align-items: center; gap: 8px; }
+.wp-chip-left img { width: 28px; height: 32px; object-fit: contain; }
+.wp-chip-left strong { font-size: 0.86rem; color: var(--text); }
+.wp-chip-left small { font-size: 0.74rem; color: var(--text-tertiary); }
+.form-pill {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+}
+.form-pill.pos { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+.form-pill.neg { background: #18181B; color: #FAFAFA; }
+
+/* Post-draft Counter-Exploit Review Card */
+.review-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin-bottom: 16px;
+}
+.rev-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.rev-head h4 { font-size: 0.96rem; font-weight: 800; }
+.rev-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.rev-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 0.85rem;
+}
+.rev-card .rev-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.rev-card .rev-gain {
+  font-weight: 900;
+  color: var(--accent);
+}
+.rev-lineup {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+@media (max-width: 780px) {
+  .wp-sliders, .wp-forms-grid, .rev-grid { grid-template-columns: 1fr; }
+}
 .draft-choice-row {
   display: flex;
   gap: 12px;

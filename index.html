@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <!-- Sticky Top Nav -->
@@ -208,6 +208,11 @@
           <button class="seg-btn" data-ctrl="humanB" type="button">電腦左側 vs 手動右側</button>
           <button class="seg-btn" data-ctrl="both" type="button">雙邊手動</button>
         </div>
+        <div id="aiStyleWrap" class="seg-group" aria-label="AI 執教風格">
+          <button class="seg-btn active" data-aistyle="mixed" type="button" title="70% 走賽局最優解、30% 臨場變陣奇襲">🎲 實戰混合 AI</button>
+          <button class="seg-btn" data-aistyle="nash" type="button" title="嚴格走 Minimax / 納許保底最優解">🛡️ 穩健均衡 AI</button>
+          <button class="seg-btn" data-aistyle="exploit" type="button" title="預判對手常規排陣、主動抓人反對策">🎯 讀心反抓 AI</button>
+        </div>
       </div>
 
       <div class="sim-controls">
@@ -216,6 +221,7 @@
           <select id="simTeamA"></select>
         </div>
         <div class="sim-action-btns">
+          <button id="btnToggleWeights" class="btn btn-secondary" type="button">🎛️ 個人看法／選手狀態微調</button>
           <button id="btnSwapPriority" class="btn btn-secondary" type="button" title="預設依種子序自動決定優先權，也可手動互換測試">⇄ 互換優先權</button>
           <button id="btnRestartDraft" class="btn btn-secondary" type="button">↺ 重新亮牌</button>
           <button id="btnSimPlay" class="btn btn-primary" type="button">🎲 模擬開打一輪</button>
@@ -230,11 +236,17 @@
         </div>
       </div>
 
+      <!-- Collapsible Personal Weight & Player Form Sandbox Panel -->
+      <div id="weightPanel" class="weight-panel" hidden></div>
+
       <div id="simSummary" class="sim-summary"></div>
       <div id="simPlayResult" class="sim-play-result" hidden></div>
 
       <!-- Draft Stage Prompt + Candidate Picker (shown in Draft mode) -->
       <div id="draftConsole" class="draft-console"></div>
+
+      <!-- Post-draft Counter-Exploit Review Card -->
+      <div id="reviewPanel" class="review-panel" hidden></div>
 
       <!-- Quick-mode hint (shown in Quick mode) -->
       <div id="quickHint" class="sim-hint" hidden>
@@ -280,6 +292,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

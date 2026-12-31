@@ -102,13 +102,42 @@ const PAIR_WIN = {
   "qili|hailier": 91.9, "linqin|hailier": 86.8, "kirali|hailier": 89.2
 };
 
-function getPairWin(idA, idB) {
+// Personal sandbox weights (Log-Odds Elo adjustment)
+const FORM_LEVELS = [
+  { val: 0,    label: "➖ 正常 (0)",       cls: "" },
+  { val: 60,   label: "🔥 手感佳 (+60)",   cls: "pos" },
+  { val: 120,  label: "🔥🔥 爆氣 (+120)",  cls: "pos" },
+  { val: -60,  label: "❄️ 緊繃 (-60)",    cls: "neg" },
+  { val: -120, label: "🧊 低潮 (-120)",   cls: "neg" }
+];
+let userWeights = { rankWeight: 0, upsetFactor: 0, forms: {} };
+
+function hasCustomWeights() {
+  if (userWeights.rankWeight > 0 || userWeights.upsetFactor > 0) return true;
+  return Object.values(userWeights.forms).some(v => v !== 0);
+}
+
+function basePairWin(idA, idB) {
   if (idA === idB) return 50.0;
   const k1 = `${idA}|${idB}`;
   if (k1 in PAIR_WIN) return PAIR_WIN[k1];
   const k2 = `${idB}|${idA}`;
   if (k2 in PAIR_WIN) return +(100 - PAIR_WIN[k2]).toFixed(1);
   return 50.0;
+}
+
+function getPairWin(idA, idB) {
+  const raw = basePairWin(idA, idB);
+  if (!hasCustomWeights() || idA === idB) return raw;
+  const p = Math.min(0.985, Math.max(0.015, raw / 100));
+  const baseElo = 400 * Math.log10(p / (1 - p));
+  const pA = PLAYER_BY_ID[idA], pB = PLAYER_BY_ID[idB];
+  const rankDelta = (pA && pB) ? (userWeights.rankWeight / 100) * (pA.rankScore - pB.rankScore) * 0.55 : 0;
+  const formDelta = (userWeights.forms[idA] || 0) - (userWeights.forms[idB] || 0);
+  const scale = 1 - (userWeights.upsetFactor / 100);
+  const adjElo = (baseElo + rankDelta + formDelta) * scale;
+  const out = 100 / (1 + Math.pow(10, -adjElo / 400));
+  return +Math.min(97.0, Math.max(3.0, out)).toFixed(1);
 }
 
 const MATCHUPS = [
@@ -380,6 +409,7 @@ function renderMatchups() {
 const SEED_ORDER = { ding: 1, mou: 2, su: 3, xin: 4 };
 let simMode = "draft";      // "draft" | "quick"
 let ctrlMode = "humanA";    // "humanA" | "humanB" | "both"
+let aiStyle = "mixed";      // "mixed" | "nash" | "exploit"
 let simA = "ding", simB = "mou";
 let prioritySide = "A";     // "A" | "B" (defaults to higher seed)
 let lineA = [null, null, null, null, null];
@@ -461,12 +491,22 @@ function aiPickCounterPick(side) {
 }
 
 function aiPickBlindG1(side) {
-  // Default optimal blind Grade-1 vanguard from BEST_LINEUP[clan][0]
-  return BEST_LINEUP[teamOf(side)][0];
+  const myClan = teamOf(side);
+  const oppClan = teamOf(otherSide(side));
+  const standardPick = BEST_LINEUP[myClan][0];
+  const myG1 = PLAYERS.filter(p => p.clan === myClan && p.grade === 1).map(p => p.id);
+  const oppStandard = BEST_LINEUP[oppClan][0];
+
+  // Exploit: pick our G1 who has the highest win% against opponent's usual blind vanguard
+  const exploitPick = [...myG1].sort((a, b) => getPairWin(b, oppStandard) - getPairWin(a, oppStandard))[0];
+
+  if (aiStyle === "nash") return standardPick;
+  if (aiStyle === "exploit") return exploitPick;
+  // Mixed (realistic): 70% Nash standard, 30% surprise exploit/mix-up
+  return Math.random() < 0.70 ? standardPick : exploitPick;
 }
 
 function aiPickPairOrder(side, myTwo, oppTwoOrNull) {
-  // Returns [slot1ptId, slot2ptId] maximizing expected points (or minimax if going first)
   const [p0, p1] = myTwo;
   if (oppTwoOrNull) {
     const [o1, o2] = oppTwoOrNull;
@@ -474,14 +514,12 @@ function aiPickPairOrder(side, myTwo, oppTwoOrNull) {
     const evB = getPairWin(p1, o1) * 1 + getPairWin(p0, o2) * 2;
     return evA >= evB ? [p0, p1] : [p1, p0];
   }
-  // Going first: minimax against opponent's best response
   const oppSide = otherSide(side);
   const oppLine = lineOf(oppSide);
   const grade = PLAYER_BY_ID[p0].grade;
   const oppAvail = PLAYERS.filter(p => p.clan === teamOf(oppSide) && p.grade === grade && !oppLine.includes(p.id)).map(p => p.id);
   if (oppAvail.length === 2) {
     const [q0, q1] = oppAvail;
-    // If we play [p0, p1], opponent picks min of our EV
     const worst01 = Math.min(
       getPairWin(p0, q0) * 1 + getPairWin(p1, q1) * 2,
       getPairWin(p0, q1) * 1 + getPairWin(p1, q0) * 2
@@ -490,7 +528,18 @@ function aiPickPairOrder(side, myTwo, oppTwoOrNull) {
       getPairWin(p1, q0) * 1 + getPairWin(p0, q1) * 2,
       getPairWin(p1, q1) * 1 + getPairWin(p0, q0) * 2
     );
-    return worst01 >= worst10 ? [p0, p1] : [p1, p0];
+    const nashBest = worst01 >= worst10 ? [p0, p1] : [p1, p0];
+    const altOrder = worst01 >= worst10 ? [p1, p0] : [p0, p1];
+    if (aiStyle === "nash") return nashBest;
+    if (aiStyle === "exploit") {
+      // Assume opponent puts their stronger player in 2-pt slot (BEST_LINEUP order)
+      const oppAce = BEST_LINEUP[teamOf(oppSide)][grade === 2 ? 3 : 4];
+      const oppFront = oppAvail.find(id => id !== oppAce) || q0;
+      const exp01 = getPairWin(p0, oppFront) * 1 + getPairWin(p1, oppAce) * 2;
+      const exp10 = getPairWin(p1, oppFront) * 1 + getPairWin(p0, oppAce) * 2;
+      return exp01 >= exp10 ? [p0, p1] : [p1, p0];
+    }
+    return Math.random() < 0.72 ? nashBest : altOrder;
   }
   return [p0, p1];
 }
@@ -657,6 +706,26 @@ function initSimulator() {
         renderSimulator();
       }
     });
+  });
+
+  // AI coaching style toggle (mixed / nash / exploit)
+  document.querySelectorAll("#aiStyleWrap .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#aiStyleWrap .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      aiStyle = btn.dataset.aistyle;
+      if (simMode === "draft") {
+        resetDraftState(true);
+        renderSimulator();
+      }
+    });
+  });
+
+  // Toggle personal weights / form sandbox panel
+  document.getElementById("btnToggleWeights").addEventListener("click", () => {
+    const wp = document.getElementById("weightPanel");
+    wp.hidden = !wp.hidden;
+    if (!wp.hidden) renderWeightPanel();
   });
 
   selA.addEventListener("change", () => {
@@ -862,10 +931,17 @@ function renderDraftConsole() {
     `;
   } else if (draft.stage === "blind_g1") {
     const pool = PLAYERS.filter(p => p.clan === teamOf(side) && p.grade === 1);
+    const oppClan = teamOf(otherSide(side));
+    const oppUsual = PLAYER_BY_ID[BEST_LINEUP[oppClan][0]];
+    const bestCounter = [...pool].sort((a, b) => getPairWin(b.id, oppUsual.id) - getPairWin(a.id, oppUsual.id))[0];
+    const bestPct = getPairWin(bestCounter.id, oppUsual.id).toFixed(1);
     bodyHtml = `
       <div class="draft-prompt-head">
         <div class="draft-prompt-title">🃏 請【${clanName}】點選 1 位一年級選手，盲交放上「一年級前鋒（1 分）」：</div>
         <div class="draft-log">${draft.log}</div>
+      </div>
+      <div class="scout-tip">
+        <strong>📋 賽前情蒐：</strong>對手【${CLANS[oppClan].name}】常規最常盲交 <strong>${oppUsual.name}</strong>；若想賭反抓可派 <strong>${bestCounter.name}（對位 ${bestPct}%）</strong>，但若對方臨場變陣將有風險！
       </div>
       <div class="draft-candidates">
         ${pool.map(p => `
@@ -952,6 +1028,181 @@ function renderDraftConsole() {
   el.querySelectorAll("[data-front]").forEach(b => b.addEventListener("click", () => commitPairPick(side, Number(b.dataset.grade), b.dataset.front, b.dataset.ace)));
 }
 
+function renderWeightPanel() {
+  const wp = document.getElementById("weightPanel");
+  if (!wp || wp.hidden) return;
+  const cA = CLANS[simA], cB = CLANS[simB];
+  const stuA = PLAYERS.filter(p => p.clan === simA && p.grade > 0);
+  const stuB = PLAYERS.filter(p => p.clan === simB && p.grade > 0);
+
+  const renderChip = p => {
+    const cur = userWeights.forms[p.id] || 0;
+    const fObj = FORM_LEVELS.find(x => x.val === cur) || FORM_LEVELS[0];
+    return `
+      <button class="wp-chip" data-pid="${p.id}" type="button" title="點擊循環切換選手當天手感狀態">
+        <div class="wp-chip-left">
+          <img src="${p.sprite}" alt="${p.name}" />
+          <div>
+            <strong>${p.name}</strong>
+            <small>・${p.rank.split(" ")[0]}</small>
+          </div>
+        </div>
+        <span class="form-pill ${fObj.cls}">${fObj.label}</span>
+      </button>
+    `;
+  };
+
+  wp.innerHTML = `
+    <div class="wp-head">
+      <div>
+        <h4>🎛️ 導師主觀權重 &amp; 選手狀態沙盤微調（Elo Log-Odds 平滑連動）</h4>
+        <div class="muted" style="font-size:0.8rem;">調整後會即時改變全場勝率、AI 決策、模擬開打與 PNG 戰報小卡；點擊選手可循環切換 5 檔手感。</div>
+      </div>
+      <button id="btnResetWeights" class="btn btn-secondary" type="button">↺ 恢復官方基準模型</button>
+    </div>
+
+    <div class="wp-sliders">
+      <div class="wp-slider-box">
+        <div class="wp-slider-top">
+          <span>🏆 最新 RANK 牌位加權（MR / LP）</span>
+          <span class="val" id="valRankW">${userWeights.rankWeight}%</span>
+        </div>
+        <input id="rngRankW" type="range" min="0" max="100" step="10" value="${userWeights.rankWeight}" />
+        <small>0% = 純 EP.03–04 官方模型；調高會讓近期衝上高 MR／新牌位選手獲得更高實力加權。</small>
+      </div>
+      <div class="wp-slider-box">
+        <div class="wp-slider-top">
+          <span>🏟️ 松菸線下大舞台隨機度（爆冷空間）</span>
+          <span class="val" id="valUpset">${userWeights.upsetFactor}%</span>
+        </div>
+        <input id="rngUpset" type="range" min="0" max="60" step="5" value="${userWeights.upsetFactor}" />
+        <small>0% = 純實力對決；調高會讓極端勝率往 50% 收斂，模擬線下緊張與臨場翻盤變數。</small>
+      </div>
+    </div>
+
+    <div class="wp-forms-grid">
+      <div class="wp-team-col">
+        <h5>${cA.name}・選手臨場狀態（點擊切換）</h5>
+        <div class="wp-chip-list">${stuA.map(renderChip).join("")}</div>
+      </div>
+      <div class="wp-team-col">
+        <h5>${cB.name}・選手臨場狀態（點擊切換）</h5>
+        <div class="wp-chip-list">${stuB.map(renderChip).join("")}</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("rngRankW").addEventListener("input", e => {
+    userWeights.rankWeight = Number(e.target.value);
+    lastRoll = null;
+    renderWeightPanel();
+    renderSimulator();
+  });
+  document.getElementById("rngUpset").addEventListener("input", e => {
+    userWeights.upsetFactor = Number(e.target.value);
+    lastRoll = null;
+    renderWeightPanel();
+    renderSimulator();
+  });
+  document.getElementById("btnResetWeights").addEventListener("click", () => {
+    userWeights = { rankWeight: 0, upsetFactor: 0, forms: {} };
+    lastRoll = null;
+    renderWeightPanel();
+    renderSimulator();
+  });
+  wp.querySelectorAll(".wp-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const pid = btn.dataset.pid;
+      const cur = userWeights.forms[pid] || 0;
+      const curIdx = FORM_LEVELS.findIndex(x => x.val === cur);
+      const next = FORM_LEVELS[(curIdx + 1) % FORM_LEVELS.length].val;
+      userWeights.forms[pid] = next;
+      lastRoll = null;
+      renderWeightPanel();
+      renderSimulator();
+    });
+  });
+}
+
+function findBestCounterLineup(myClan, oppLine) {
+  const g1 = PLAYERS.filter(p => p.clan === myClan && p.grade === 1).map(p => p.id);
+  const g2 = PLAYERS.filter(p => p.clan === myClan && p.grade === 2).map(p => p.id);
+  const g1Perms = [
+    [g1[0], g1[1], g1[2]], [g1[0], g1[2], g1[1]],
+    [g1[1], g1[0], g1[2]], [g1[1], g1[2], g1[0]],
+    [g1[2], g1[0], g1[1]], [g1[2], g1[1], g1[0]]
+  ];
+  const g2Perms = [[g2[0], g2[1]], [g2[1], g2[0]]];
+  let best = { win: -1, lineup: null };
+  for (const a1 of g1Perms) {
+    for (const a2 of g2Perms) {
+      const cand = [a1[0], a2[0], a1[1], a2[1], a1[2]];
+      const probs = SLOT_DEFS.map((_, i) => getPairWin(cand[i], oppLine[i]) / 100);
+      const { winA } = calcExactSeriesWin(probs);
+      if (winA > best.win) best = { win: winA, lineup: cand };
+    }
+  }
+  return best;
+}
+
+function renderReviewPanel() {
+  const el = document.getElementById("reviewPanel");
+  if (!el) return;
+  if (!isLineupComplete()) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  const cA = CLANS[simA], cB = CLANS[simB];
+  const curProbs = SLOT_DEFS.map((_, i) => getPairWin(lineA[i], lineB[i]) / 100);
+  const { winA } = calcExactSeriesWin(curProbs);
+  const winB = 100 - winA;
+
+  const bestA = findBestCounterLineup(simA, lineB);
+  const bestB = findBestCounterLineup(simB, lineA);
+  const gainA = bestA.win - winA;
+  const gainB = bestB.win - winB;
+
+  const fmtLine = arr => arr.map((id, i) => `${SLOT_DEFS[i].label.replace("一年級", "一").replace("二年級", "二")}:${PLAYER_BY_ID[id].name}`).join("｜");
+
+  el.innerHTML = `
+    <div class="rev-head">
+      <h4>🔍 賽後上帝視角覆盤：針對對手這套陣容的「理論最強反對策」</h4>
+      <span class="muted" style="font-size:0.8rem;">枚舉全部 12 種合法排點，幫導師檢視換棒空間</span>
+    </div>
+    <div class="rev-grid">
+      <div class="rev-card">
+        <div class="rev-top">
+          <strong>${cA.name} 反抓 ${cB.name} 這套陣容</strong>
+          <span class="rev-gain">${gainA <= 0.15 ? "已達理論最優解 ✨" : `最高可拉至 ${bestA.win.toFixed(1)}% (+${gainA.toFixed(1)}%)`}</span>
+        </div>
+        <div class="rev-lineup">${fmtLine(bestA.lineup)}</div>
+        ${gainA > 0.15 ? `<button class="btn btn-secondary" style="margin-top:10px;padding:6px 12px;font-size:0.8rem;" data-apply="A" type="button">套用 ${cA.name} 最強反對策看效果</button>` : ""}
+      </div>
+      <div class="rev-card">
+        <div class="rev-top">
+          <strong>${cB.name} 反抓 ${cA.name} 這套陣容</strong>
+          <span class="rev-gain">${gainB <= 0.15 ? "已達理論最優解 ✨" : `最高可拉至 ${bestB.win.toFixed(1)}% (+${gainB.toFixed(1)}%)`}</span>
+        </div>
+        <div class="rev-lineup">${fmtLine(bestB.lineup)}</div>
+        ${gainB > 0.15 ? `<button class="btn btn-secondary" style="margin-top:10px;padding:6px 12px;font-size:0.8rem;" data-apply="B" type="button">套用 ${cB.name} 最強反對策看效果</button>` : ""}
+      </div>
+    </div>
+  `;
+
+  el.querySelectorAll("[data-apply]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.apply === "A") lineA = [...bestA.lineup];
+      else lineB = [...bestB.lineup];
+      simMode = "quick";
+      document.getElementById("tabModeQuick").classList.add("active");
+      document.getElementById("tabModeDraft").classList.remove("active");
+      lastRoll = null;
+      renderSimulator();
+    });
+  });
+}
+
 function renderSimulator() {
   const cA = CLANS[simA], cB = CLANS[simB];
   const complete = isLineupComplete();
@@ -960,10 +1211,15 @@ function renderSimulator() {
   document.getElementById("badgePriorityA").innerHTML = prioritySide === "A" ? `<span class="prio-badge">👑 優先權</span>` : "";
   document.getElementById("badgePriorityB").innerHTML = prioritySide === "B" ? `<span class="prio-badge">👑 優先權</span>` : "";
   document.getElementById("ctrlModeWrap").hidden = simMode !== "draft";
+  document.getElementById("aiStyleWrap").hidden = simMode !== "draft" || ctrlMode === "both";
   document.getElementById("btnSwapPriority").hidden = simMode !== "draft";
   document.getElementById("btnRestartDraft").hidden = simMode !== "draft";
   document.getElementById("btnAutoBest").hidden = simMode !== "quick";
   document.getElementById("quickHint").hidden = simMode !== "quick";
+
+  const wBtn = document.getElementById("btnToggleWeights");
+  if (wBtn) wBtn.textContent = hasCustomWeights() ? "🎛️ 個人權重（已套用 ●）" : "🎛️ 個人看法／選手狀態微調";
+  if (!document.getElementById("weightPanel").hidden) renderWeightPanel();
 
   document.getElementById("btnSimPlay").disabled = !complete;
   document.getElementById("btnExportCard").disabled = !complete;
@@ -1059,6 +1315,7 @@ function renderSimulator() {
   }
 
   renderDraftConsole();
+  renderReviewPanel();
 
   const slotsEl = document.getElementById("simSlots");
   const canDrag = simMode === "quick";
@@ -1439,7 +1696,7 @@ async function exportBattleReportCard() {
   ctx.textAlign = "left";
   ctx.fillStyle = "#71717A";
   ctx.font = "600 14px 'Noto Sans TC', sans-serif";
-  ctx.fillText("數據同步自 rengui.wenlobong.net（2027/01/01 複核最新快照）", 44, H - 24);
+  ctx.fillText(hasCustomWeights() ? "※ 本戰報已套用個人主觀權重與選手狀態微調" : "數據同步自 rengui.wenlobong.net（2027/01/01 複核最新快照）", 44, H - 24);
 
   ctx.textAlign = "right";
   ctx.fillStyle = "#111111";
