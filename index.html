@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《人鬼師徒 S5：格鬥大祭》總決賽 AI 預測分析戰情室</title>
+  <meta name="description" content="《人鬼師徒 S5》快打旋風 6 總決賽 AI 預測分析：1-1-1-2-2 殘酷七分制、EP.05 冒泡賽六大對局策略、互動排點模擬器與 24 位選手全立繪戰力牆。" />
+  <meta property="og:title" content="《人鬼師徒 S5：格鬥大祭》總決賽 AI 預測分析戰情室" />
+  <meta property="og:description" content="2027/01/03 17:00 松菸 4 號倉庫！四大門派奪冠機率、六大對局攻略與互動式 1-1-1-2-2 排點模擬器。" />
+  <meta property="og:image" content="assets/hero_24.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Nav -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-badge">S5</span>
+        <span>人鬼師徒 <strong>格鬥大祭</strong> 戰情室</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#odds">奪冠預測</a>
+        <a href="#rules">1-1-1-2-2 賽制</a>
+        <a href="#matchups">六大對局策略</a>
+        <a href="#simulator">排點模擬器</a>
+        <a href="#roster">24 人戰力牆</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="hero">
+    <div class="hero-bg">
+      <img src="assets/hero_24.webp" alt="人鬼師徒 S5 四大門派 24 人全員集結" />
+      <div class="hero-scrim"></div>
+    </div>
+    <div class="container hero-content">
+      <div class="event-pill">
+        <span class="dot"></span>
+        <span>2027 / 01 / 03（日）17:00 - 22:00 ｜ 台北松山文創園區 4 號倉庫 ｜ 玩樂幫 Twitch 直播</span>
+      </div>
+      <h1 class="hero-title">
+        <span class="hero-sub">《快打旋風 6》人鬼師徒 第五季 總決賽</span>
+        格鬥大祭・AI 預測分析
+      </h1>
+      <p class="hero-desc">
+        彙整 EP.02–EP.04 完整對戰紀錄、跨池強度校正（+119.8 Elo）與 1-1-1-2-2 後選權賽局模型，
+        深度拆解四大門派奪冠路徑、六大對局致勝公式，並支援互動排點勝率即時模擬。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="#simulator">⚔️ 立即玩 1-1-1-2-2 排點模擬器</a>
+        <a class="btn btn-ghost" href="#matchups">📊 看六大對局完整攻略</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 1: Championship Odds -->
+  <section id="odds" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">CHAMPIONSHIP PROBABILITY</span>
+        <h2>EP.05 冒泡賽奪冠機率總覽</h2>
+        <p class="muted">模型口徑：純 EP.03＋EP.04 共 60 場 BO3 循環賽（含加賽獅子丸 2-1 起舒）＋跨池 Elo 校正＋雙邊最優後選權博弈。</p>
+      </div>
+      <div id="clanOddsGrid" class="clan-odds-grid"></div>
+    </div>
+  </section>
+
+  <!-- Section 2: 1-1-1-2-2 Rules & Gauntlet -->
+  <section id="rules" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">TOURNAMENT FORMAT</span>
+        <h2>1-1-1-2-2 殘酷七分制 × 後選權博弈</h2>
+        <p class="muted">每輪 5 場 BO3 總分 7 分，先拿 4 分晉級（無平手）。贏 3 場 1 分戰依然可能 3:4 慘遭淘汰！</p>
+      </div>
+
+      <div class="score-bar-wrap">
+        <div class="slot-card slot-1">
+          <span class="slot-pts">1 分</span>
+          <strong>一年級前鋒</strong>
+          <small>雙方盲交出牌</small>
+        </div>
+        <div class="slot-card slot-1">
+          <span class="slot-pts">1 分</span>
+          <strong>二年級前鋒</strong>
+          <small>依後選權排點</small>
+        </div>
+        <div class="slot-card slot-1">
+          <span class="slot-pts">1 分</span>
+          <strong>一年級中堅</strong>
+          <small>依後選權排點</small>
+        </div>
+        <div class="slot-card slot-2">
+          <span class="slot-pts">2 分</span>
+          <strong>二年級大將</strong>
+          <small>勝負核心權重</small>
+        </div>
+        <div class="slot-card slot-2">
+          <span class="slot-pts">2 分</span>
+          <strong>一年級大將</strong>
+          <small>勝負核心權重</small>
+        </div>
+      </div>
+
+      <div class="rule-insights">
+        <div class="insight-card">
+          <h3>📐 數學門檻：1 分區「1 勝 = 0 勝」</h3>
+          <ul>
+            <li>1 分區拿 <strong>0 勝或 1 勝</strong> → 2 分大將區必須 <strong>2-0 全勝</strong> 才能拿到 4 分。</li>
+            <li>1 分區拿 <strong>2 勝或 3 勝</strong> → 2 分大將區只要 <strong>1-1</strong> 即可直接過關。</li>
+            <li>因此弱隊只要鎖死「<strong>雙大將 2+2 = 4 分</strong>」，就算前面 3 場全輸也能 <strong>4:3 爆冷晉級</strong>！</li>
+          </ul>
+        </div>
+        <div class="insight-card">
+          <h3>🎯 冒泡賽階梯與「後選權」分配</h3>
+          <div class="gauntlet-flow">
+            <div class="g-step">
+              <span class="g-tag">R1</span>
+              <span>#3 速雲步 vs #4 心奧流</span>
+            </div>
+            <span class="g-arrow">→</span>
+            <div class="g-step">
+              <span class="g-tag">R2</span>
+              <span>R1 勝者 vs #2 詭鬪謀</span>
+            </div>
+            <span class="g-arrow">→</span>
+            <div class="g-step g-final">
+              <span class="g-tag">FINAL</span>
+              <span>R2 勝者 vs #1 定心拳</span>
+            </div>
+          </div>
+          <p class="muted small-note">高種子擁有「先選要搶一年級還是二年級後選權」的優先權；另一組後選權則歸低種子，形成最刺激的雙邊田忌賽馬！</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Six Matchups Deep Dive -->
+  <section id="matchups" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">HEAD-TO-HEAD STRATEGY</span>
+        <h2>EP.05 冒泡賽・六大可能對局完整攻略</h2>
+        <p class="muted">點擊下方頁籤切換任意可能對局，查看校正勝率、關鍵單挑對位與雙方致勝／爆冷劇本。</p>
+      </div>
+      <div id="matchupTabs" class="matchup-tabs" role="tablist"></div>
+      <div id="matchupPanel" class="matchup-panel"></div>
+    </div>
+  </section>
+
+  <!-- Section 4: Interactive 1-1-1-2-2 Lineup Simulator -->
+  <section id="simulator" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">INTERACTIVE SIMULATOR</span>
+        <h2>⚔️ 1-1-1-2-2 排點對決模擬器</h2>
+        <p class="muted">自由選擇兩支門派並調整 5 棒出戰人選，即時計算精確 32 種勝負組合下的整輪團隊勝率與預期比分！</p>
+      </div>
+
+      <div class="sim-controls">
+        <div class="sim-team-picker">
+          <label for="simTeamA">左側門派（藍方）</label>
+          <select id="simTeamA"></select>
+        </div>
+        <button id="btnAutoBest" class="btn btn-gold" type="button">✨ 一鍵套用 AI 最佳排陣</button>
+        <div class="sim-team-picker">
+          <label for="simTeamB">右側門派（紅方）</label>
+          <select id="simTeamB"></select>
+        </div>
+      </div>
+
+      <div id="simSummary" class="sim-summary"></div>
+      <div id="simWarning" class="sim-warning" hidden></div>
+      <div id="simSlots" class="sim-slots"></div>
+    </div>
+  </section>
+
+  <!-- Section 5: 24-Character Full Roster -->
+  <section id="roster" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">FULL 24-CHARACTER ROSTER</span>
+        <h2>四大門派 24 位選手全立繪戰力牆</h2>
+        <p class="muted">收錄 4 位導師與 20 位參賽實況主（最新牌位截至 12/30，含 EP.02 KOF 與 EP.03–04 循環賽完整數據）。</p>
+      </div>
+
+      <div class="roster-filters">
+        <div id="clanFilterGroup" class="filter-group"></div>
+        <div id="roleFilterGroup" class="filter-group"></div>
+        <div class="sort-wrap">
+          <label for="rosterSort">排序：</label>
+          <select id="rosterSort">
+            <option value="clan">依門派分組</option>
+            <option value="totalRate">總勝率（高→低）</option>
+            <option value="rrRate">循環賽勝率（高→低）</option>
+            <option value="rankScore">最新牌位（高→低）</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="rosterGrid" class="roster-grid"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>《人鬼師徒 S5：格鬥大祭》總決賽 AI 預測分析戰情室</strong></p>
+      <p class="muted">數據口徑：截至 2026/12/30 官方戰績與最新牌位｜2027/01/03（日）17:00-22:00 台北松山文創園區 4 號倉庫｜玩樂幫 Twitch 直播</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
