@@ -113,6 +113,37 @@ body {
   border-radius: 50%;
   background: var(--accent);
 }
+.countdown-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 14px;
+  margin-bottom: 18px;
+  font-size: 0.84rem;
+}
+.cd-label { color: var(--text-tertiary); font-weight: 700; }
+.cd-clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+.cd-live-link {
+  color: var(--accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+.cd-live-link:hover { text-decoration: underline; }
+.inline-link {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.inline-link:hover { color: var(--accent); }
 .hero-title {
   font-size: clamp(2.1rem, 4.2vw, 3.25rem);
   font-weight: 900;
@@ -560,8 +591,55 @@ body {
 .strat-box.dog { border-top: 3px solid var(--text); }
 .strat-box h4 { font-size: 0.98rem; font-weight: 800; margin-bottom: 10px; }
 .strat-box ol { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; color: var(--text-secondary); }
+.m-panel-foot {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+}
 
 /* ==================== DRAG & DROP SIMULATOR ==================== */
+.sim-action-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sim-play-result {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 14px;
+  padding: 14px 20px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sim-play-result strong { font-size: 1.05rem; color: var(--text); }
+.sim-play-result .res-score {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--accent);
+}
+.slot-outcome {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 5px;
+  margin-top: 6px;
+  letter-spacing: 0.04em;
+}
+.slot-outcome.win-a {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+.slot-outcome.win-b {
+  background: var(--text);
+  color: #FFFFFF;
+}
 .sim-controls {
   display: flex;
   align-items: flex-end;

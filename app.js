@@ -365,7 +365,15 @@ function renderMatchups() {
         <ol>${m.rightSteps.map(s => `<li>${s}</li>`).join("")}</ol>
       </div>
     </div>
+
+    <div class="m-panel-foot">
+      <button id="btnLoadToSim" class="btn btn-primary" type="button">帶入排點模擬器實測「${L.name} vs ${R.name}」→</button>
+    </div>
   `;
+
+  document.getElementById("btnLoadToSim").addEventListener("click", () => {
+    loadMatchupIntoSim(m.left, m.right);
+  });
 }
 
 // ==================== 3. DRAG & DROP + CLICK-TO-SWAP 1-1-1-2-2 SIMULATOR ====================
@@ -374,6 +382,22 @@ let lineA = [...BEST_LINEUP.ding];
 let lineB = [...BEST_LINEUP.mou];
 let dragState = null;     // { side: "A"|"B", idx: number, grade: number }
 let selectedSlot = null;  // { side: "A"|"B", idx: number, grade: number } for click/tap swap
+let lastRoll = null;      // { winners: ["A"|"B", ...], scoreA, scoreB }
+
+function loadMatchupIntoSim(teamAId, teamBId) {
+  simA = teamAId;
+  simB = teamBId;
+  lineA = [...BEST_LINEUP[simA]];
+  lineB = [...BEST_LINEUP[simB]];
+  selectedSlot = null;
+  lastRoll = null;
+  const selA = document.getElementById("simTeamA");
+  const selB = document.getElementById("simTeamB");
+  if (selA) selA.value = simA;
+  if (selB) selB.value = simB;
+  renderSimulator();
+  document.getElementById("simulator").scrollIntoView({ behavior: "smooth" });
+}
 
 function initSimulator() {
   const selA = document.getElementById("simTeamA");
@@ -393,6 +417,7 @@ function initSimulator() {
     }
     lineA = [...BEST_LINEUP[simA]];
     selectedSlot = null;
+    lastRoll = null;
     renderSimulator();
   });
   selB.addEventListener("change", () => {
@@ -404,13 +429,54 @@ function initSimulator() {
     }
     lineB = [...BEST_LINEUP[simB]];
     selectedSlot = null;
+    lastRoll = null;
     renderSimulator();
   });
   document.getElementById("btnAutoBest").addEventListener("click", () => {
     lineA = [...BEST_LINEUP[simA]];
     lineB = [...BEST_LINEUP[simB]];
     selectedSlot = null;
+    lastRoll = null;
     renderSimulator();
+  });
+  document.getElementById("btnSimPlay").addEventListener("click", () => {
+    const pts = [1, 1, 1, 2, 2];
+    const winners = [];
+    let scoreA = 0, scoreB = 0;
+    for (let i = 0; i < 5; i++) {
+      const pA = getPairWin(lineA[i], lineB[i]) / 100;
+      const winA = Math.random() < pA;
+      winners.push(winA ? "A" : "B");
+      if (winA) scoreA += pts[i];
+      else scoreB += pts[i];
+    }
+    lastRoll = { winners, scoreA, scoreB };
+    renderSimulator();
+  });
+  document.getElementById("btnCopyReport").addEventListener("click", async () => {
+    const btn = document.getElementById("btnCopyReport");
+    const cA = CLANS[simA], cB = CLANS[simB];
+    const probs = SLOT_DEFS.map((_, i) => getPairWin(lineA[i], lineB[i]) / 100);
+    const { winA, expA, expB } = calcExactSeriesWin(probs);
+    const lines = [
+      `【人鬼師徒 S5：格鬥大祭】1-1-1-2-2 排點預測`,
+      `⚔️ ${cA.name} (${winA.toFixed(1)}%) vs ${cB.name} (${(100 - winA).toFixed(1)}%)｜預期比分 ${expA.toFixed(2)} : ${expB.toFixed(2)}`,
+      ...SLOT_DEFS.map((sd, i) => {
+        const pA = PLAYER_BY_ID[lineA[i]], pB = PLAYER_BY_ID[lineB[i]];
+        const pct = getPairWin(pA.id, pB.id).toFixed(1);
+        const tag = lastRoll ? (lastRoll.winners[i] === "A" ? ` → ${cA.name}勝` : ` → ${cB.name}勝`) : "";
+        return `・${sd.label}(${sd.pts}分)：${pA.name} vs ${pB.name}（${pct}%）${tag}`;
+      }),
+      ...(lastRoll ? [`🎲 模擬實戰結果：${cA.name} ${lastRoll.scoreA} : ${lastRoll.scoreB} ${cB.name}（${lastRoll.scoreA >= 4 ? cA.name : cB.name}勝出！）`] : []),
+      `👉 來排你的奪冠劇本：https://andyleeyuan.github.io/sf6-s5-finals-prediction/#simulator`
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      btn.textContent = "✅ 已複製！可貼聊天室";
+      setTimeout(() => { btn.textContent = "📋 複製排點戰報"; }, 2200);
+    } catch {
+      window.prompt("請手動複製下方戰報：", lines.join("\n"));
+    }
   });
   renderSimulator();
 }
@@ -435,6 +501,7 @@ function swapSlots(side, idx1, idx2) {
   if (idx1 === idx2) return;
   const arr = side === "A" ? lineA : lineB;
   [arr[idx1], arr[idx2]] = [arr[idx2], arr[idx1]];
+  lastRoll = null;
 }
 
 function applyDragHighlights(active) {
@@ -491,6 +558,21 @@ function renderSimulator() {
     </div>
   `;
 
+  const playResEl = document.getElementById("simPlayResult");
+  if (lastRoll) {
+    const winnerName = lastRoll.scoreA >= 4 ? cA.name : cB.name;
+    playResEl.hidden = false;
+    playResEl.innerHTML = `
+      <div>
+        <strong>🎲 單輪模擬戰果：${winnerName} 率先搶下 4 分晉級！</strong>
+        <div class="muted" style="font-size:0.82rem;">依各棒真實校正勝率擲骰模擬（可重複點擊「模擬開打一輪」測試各種劇本）</div>
+      </div>
+      <div class="res-score">${cA.name} ${lastRoll.scoreA} : ${lastRoll.scoreB} ${cB.name}</div>
+    `;
+  } else {
+    playResEl.hidden = true;
+  }
+
   const slotsEl = document.getElementById("simSlots");
   slotsEl.innerHTML = SLOT_DEFS.map((sd, idx) => {
     const pA = PLAYER_BY_ID[lineA[idx]];
@@ -499,6 +581,9 @@ function renderSimulator() {
     const pctB = +(100 - pctA).toFixed(1);
     const selA = selectedSlot && selectedSlot.side === "A" && selectedSlot.idx === idx;
     const selB = selectedSlot && selectedSlot.side === "B" && selectedSlot.idx === idx;
+    const outHtml = lastRoll
+      ? `<div class="slot-outcome ${lastRoll.winners[idx] === "A" ? "win-a" : "win-b"}">${lastRoll.winners[idx] === "A" ? `${cA.name} +${sd.pts}` : `${cB.name} +${sd.pts}`}</div>`
+      : "";
 
     return `
       <div class="sim-row ${sd.pts === 2 ? "is-two" : ""}">
@@ -525,6 +610,7 @@ function renderSimulator() {
             <span class="bar-left" style="width:${pctA}%"></span>
             <span class="bar-right" style="width:${pctB}%"></span>
           </div>
+          ${outHtml}
         </div>
 
         <div class="drop-zone right ${selB ? "is-selected" : ""}" draggable="true" data-side="B" data-idx="${idx}" data-grade="${sd.grade}" title="拖曳或點擊互換棒次">
@@ -701,7 +787,37 @@ function initMvChapters() {
   });
 }
 
+// ==================== 5. LIVE FINALS COUNTDOWN ====================
+function initCountdown() {
+  const box = document.getElementById("countdownBox");
+  const clock = document.getElementById("cdClock");
+  if (!box || !clock) return;
+  const startMs = new Date("2027-01-03T17:00:00+08:00").getTime();
+  const endMs   = new Date("2027-01-03T22:00:00+08:00").getTime();
+
+  function tick() {
+    const now = Date.now();
+    if (now >= startMs && now <= endMs) {
+      box.innerHTML = `<a class="cd-live-link" href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer">🔴 總決賽直播進行中！前往玩樂幫 Twitch 觀賽 ↗</a>`;
+      return;
+    }
+    if (now > endMs) {
+      box.innerHTML = `<span class="cd-label">賽事狀態</span><span class="cd-clock">人鬼師徒 S5 總決賽已圓滿落幕</span>`;
+      return;
+    }
+    const diff = Math.floor((startMs - now) / 1000);
+    const d = Math.floor(diff / 86400);
+    const h = String(Math.floor((diff % 86400) / 3600)).padStart(2, "0");
+    const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+    const s = String(diff % 60).padStart(2, "0");
+    clock.textContent = `${d} 天 ${h} 時 ${m} 分 ${s} 秒`;
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
 // Boot
+initCountdown();
 initMvChapters();
 renderClanOdds();
 renderMatchups();

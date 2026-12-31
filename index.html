@@ -5,13 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>《人鬼師徒 S5：格鬥大祭》總決賽 AI 預測分析</title>
   <meta name="description" content="《人鬼師徒 S5》快打旋風 6 總決賽 AI 預測分析：1-1-1-2-2 殘酷七分制、EP.05 冒泡賽六大對局策略、拖曳人頭互動排點模擬器與 24 位選手全立繪戰力牆。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://andyleeyuan.github.io/sf6-s5-finals-prediction/" />
   <meta property="og:title" content="《人鬼師徒 S5：格鬥大祭》總決賽 AI 預測分析" />
   <meta property="og:description" content="2027/01/03 17:00 松菸 4 號倉庫！四大門派奪冠機率、六大對局攻略與拖曳人頭排點模擬器。" />
-  <meta property="og:image" content="assets/hero_24.webp" />
+  <meta property="og:image" content="https://andyleeyuan.github.io/sf6-s5-finals-prediction/assets/hero_24.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://andyleeyuan.github.io/sf6-s5-finals-prediction/assets/hero_24.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- Sticky Top Nav -->
@@ -39,6 +43,10 @@
         <div class="event-pill">
           <span class="dot"></span>
           <span>2027/01/03（日）17:00-22:00 ｜ 松菸 4 號倉庫 ｜ 玩樂幫 Twitch</span>
+        </div>
+        <div id="countdownBox" class="countdown-box" aria-live="polite">
+          <span class="cd-label">距離總決賽開打</span>
+          <span id="cdClock" class="cd-clock">計算中…</span>
         </div>
         <h1 class="hero-title">
           人鬼師徒 S5 總決賽<br />
@@ -195,7 +203,11 @@
           <label for="simTeamA">左側門派（紅標）</label>
           <select id="simTeamA"></select>
         </div>
-        <button id="btnAutoBest" class="btn btn-primary" type="button">一鍵套用 AI 最佳排陣</button>
+        <div class="sim-action-btns">
+          <button id="btnSimPlay" class="btn btn-primary" type="button">🎲 模擬開打一輪</button>
+          <button id="btnAutoBest" class="btn btn-secondary" type="button">套用 AI 最佳排陣</button>
+          <button id="btnCopyReport" class="btn btn-secondary" type="button">📋 複製排點戰報</button>
+        </div>
         <div class="sim-team-picker">
           <label for="simTeamB">右側門派（黑標）</label>
           <select id="simTeamB"></select>
@@ -203,6 +215,7 @@
       </div>
 
       <div id="simSummary" class="sim-summary"></div>
+      <div id="simPlayResult" class="sim-play-result" hidden></div>
 
       <div class="sim-hint">
         <span><strong>操作提示：</strong>按住任意選手頭像卡片拖到同側、同組別棒次即可自動互換（一年級 ↔ 一年級、二年級 ↔ 二年級，系統自動防重複）。</span>
@@ -219,7 +232,7 @@
       <div class="section-head">
         <span class="kicker">FULL 24-CHARACTER ROSTER</span>
         <h2>四大門派 24 位選手全立繪戰力牆</h2>
-        <p class="muted">收錄 4 位導師與 20 位參賽實況主（最新牌位同步自官方榜單：2026/12/31 14:36，含 EP.02 KOF 與 EP.03–04 循環賽數據）。</p>
+        <p class="muted">收錄 4 位導師與 20 位參賽實況主（最新牌位同步自 <a class="inline-link" href="https://rengui.wenlobong.net/" target="_blank" rel="noopener noreferrer">人鬼師徒 S5 官方榜單 ↗</a>：2026/12/31 14:36，含 EP.02 KOF 與 EP.03–04 循環賽數據）。</p>
       </div>
 
       <div class="roster-filters">
@@ -243,10 +256,10 @@
   <footer class="footer">
     <div class="container footer-inner">
       <p><strong>《人鬼師徒 S5：格鬥大祭》總決賽 AI 預測分析戰情室</strong></p>
-      <p class="muted">數據口徑：同步自官方榜單 2026/12/31 14:36 最新牌位｜2027/01/03（日）17:00-22:00 台北松山文創園區 4 號倉庫｜玩樂幫 Twitch 直播</p>
+      <p class="muted">數據來源：<a class="inline-link" href="https://rengui.wenlobong.net/" target="_blank" rel="noopener noreferrer">人鬼師徒 S5 官方戰績網（rengui.wenlobong.net）</a>（同步時間 2026/12/31 14:36）｜2027/01/03（日）17:00-22:00 台北松山文創園區 4 號倉庫｜玩樂幫 Twitch 直播</p>
     </div>
   </footer>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
