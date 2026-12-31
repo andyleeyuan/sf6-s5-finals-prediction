@@ -58,7 +58,7 @@ const PLAYERS = [
   { id: "qishu", name: "起舒", clan: "xin", role: "二年級（二師兄）", grade: 2, char: "肯", ctrl: "M", rank: "大師 (1,368 MR)", rankScore: 1368, sprite: "assets/sprites/qishu.webp", total: "10-6", totalRate: 62.5, rr: "4-2", rrRate: 66.7, kof: "6-4", badge: "超穩二師兄 66.7%" },
   { id: "hitomi", name: "実Hitomi", clan: "xin", role: "一年級（師弟妹）", grade: 1, char: "JP", ctrl: "C", rank: "白金 5 (17,914 LP)", rankScore: 1179, sprite: "assets/sprites/hitomi.webp", total: "4-8", totalRate: 33.3, rr: "3-3", rrRate: 50.0, kof: "1-5", badge: "升上白金 5・心奧王牌" },
   { id: "peilei", name: "珮蕾", clan: "xin", role: "一年級（師弟妹）", grade: 1, char: "Lily", ctrl: "M", rank: "白金 1 (13,379 LP)", rankScore: 1134, sprite: "assets/sprites/peilei.webp", total: "3-11", totalRate: 21.4, rr: "1-5", rrRate: 16.7, kof: "2-6", badge: "抗壓前鋒奇兵" },
-  { id: "hailier", name: "海莉兒", clan: "xin", role: "一年級（師弟妹）", grade: 1, char: "C. Viper", ctrl: "C", rank: "白金 1 (13,011 LP)", rankScore: 1130, sprite: "assets/sprites/hailier.webp", total: "3-11", totalRate: 21.4, rr: "0-6", rrRate: 0.0, kof: "3-5", badge: "戰術犧牲打關鍵" }
+  { id: "hailier", name: "海莉兒", clan: "xin", role: "一年級（師弟妹）", grade: 1, char: "C. Viper", ctrl: "C", rank: "白金 1 (13,011 LP)", rankScore: 1130, sprite: "assets/sprites/hailier.webp", total: "3-11", totalRate: 21.4, rr: "0-6", rrRate: 0.0, kof: "3-5", badge: "戰術先發探路" }
 ];
 
 const PLAYER_BY_ID = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
@@ -128,7 +128,7 @@ const MATCHUPS = [
     ],
     rightTitle: "心奧流（#4 低種子 43.9%）3:4 偷勝策略",
     rightSteps: [
-      "盲交一年級前鋒派「海莉兒」當戰術犧牲打，把一年級王牌「実Hitomi」留到後段搶分。",
+      "盲交一年級前鋒派「海莉兒」先發探路，把一年級王牌「実Hitomi」留到後段關鍵局搶分。",
       "運用「二年級後選權」全吃 3 分：起舒前鋒 vs 清玉 (87.0%)＋幻月大將 vs 獅子丸 (56.3%)。",
       "只要二年級拿滿 3 分，一年級只需実Hitomi 避開火柴、抓到 IDOCE (79.2%) 或紋紋 (53.0%) 偷 1 分即可 4-3 晉級！"
     ]
@@ -150,7 +150,7 @@ const MATCHUPS = [
     rightTitle: "速雲步（#3 低種子 35.6%）雙大將爆冷公式",
     rightSteps: [
       "盲交一年級前鋒派「IDOCE」，保留火柴＋紋紋在後段發揮。",
-      "運用「二年級後選權」抓 2 分：放棄清玉 1 分，讓獅子丸大將直球對決油條 (50.0%，EP.04 曾 2-0 橫掃)。",
+      "運用「二年級後選權」抓 2 分：清玉前鋒力拚搶分，同時把獅子丸保留在 2 分大將直球對決油條 (50.0%，EP.04 曾 2-0 橫掃)。",
       "火柴 2 分大將對啊路 (65.0%)／小六 (56.2%) 全佔優！「火柴 2 分＋獅子丸 2 分 ＝ 直接 4-3 帶走詭鬪謀！」"
     ]
   },
@@ -191,7 +191,7 @@ const MATCHUPS = [
     ],
     rightTitle: "詭鬪謀（#2 挑戰 40.9%）三殺奪冠策略",
     rightSteps: [
-      "盲交一年級前鋒派「豆豆」送掉 1 分，確保後段「啊路＋小六」雙核全壓中堅 (1 分)＋大將 (2 分) 強吃 3 分！",
+      "盲交一年級前鋒派「豆豆」先發搶開局，確保後段「啊路＋小六」雙核全壓中堅 (1 分)＋大將 (2 分) 強取 3 分！",
       "二年級保守路線：悠五前鋒＋油條大將，只要油條像 EP.04 一樣再斬丁義一次，就直接 4-3 或 5-2 奪冠。",
       "奇兵錯位路線：若定心拳把小亮放 2 分大將，立刻派油條大將反抓小亮（48.0% 五五波），勝率大幅提升！"
     ]
