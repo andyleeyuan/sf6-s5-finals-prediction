@@ -258,11 +258,11 @@ const SLOT_DEFS = [
 // ==================== 1. RENDER CLAN ODDS ====================
 function renderClanOdds() {
   const grid = document.getElementById("clanOddsGrid");
-  grid.innerHTML = Object.values(CLANS).map(c => {
+  grid.innerHTML = Object.values(CLANS).map((c, idx) => {
     const m = PLAYER_BY_ID[c.mentor];
     const a = PLAYER_BY_ID[c.ace];
     return `
-      <article class="odds-card" style="--clan-color:${c.color}">
+      <article class="odds-card ${idx === 0 ? "is-leader" : ""}">
         <div class="odds-top">
           <img class="odds-badge" src="${c.badge}" alt="${c.name}隊徽" />
           <div>
@@ -280,7 +280,7 @@ function renderClanOdds() {
             <span class="odds-big">${c.champProb.toFixed(1)}%</span>
           </div>
           <div class="odds-bar"><span style="width:${c.champProb}%"></span></div>
-          <div class="odds-stat-row" style="margin-top:8px;font-size:0.86rem;">
+          <div class="odds-stat-row" style="margin-top:8px;font-size:0.84rem;">
             <span class="muted">晉級決賽機率</span>
             <strong>${c.finalsProb.toFixed(1)}%</strong>
           </div>
@@ -319,8 +319,8 @@ function renderMatchups() {
         </div>
         <div class="m-side-info">
           <img class="m-badge" src="${L.badge}" alt="${L.name}" />
-          <div class="m-side-name" style="color:${L.color}">${L.name}</div>
-          <div class="m-side-pct" style="color:${L.color}">${m.leftPct.toFixed(1)}%</div>
+          <div class="m-side-name">${L.name}</div>
+          <div class="m-side-pct fav">${m.leftPct.toFixed(1)}%</div>
         </div>
       </div>
 
@@ -337,15 +337,15 @@ function renderMatchups() {
         </div>
         <div class="m-side-info">
           <img class="m-badge" src="${R.badge}" alt="${R.name}" />
-          <div class="m-side-name" style="color:${R.color}">${R.name}</div>
-          <div class="m-side-pct" style="color:${R.color}">${m.rightPct.toFixed(1)}%</div>
+          <div class="m-side-name">${R.name}</div>
+          <div class="m-side-pct">${m.rightPct.toFixed(1)}%</div>
         </div>
       </div>
     </div>
 
     <div class="prob-split-bar">
-      <span style="width:${m.leftPct}%;background:${L.color}"></span>
-      <span style="width:${m.rightPct}%;background:${R.color}"></span>
+      <span class="bar-left" style="width:${m.leftPct}%"></span>
+      <span class="bar-right" style="width:${m.rightPct}%"></span>
     </div>
 
     <div class="m-keys">
@@ -356,11 +356,11 @@ function renderMatchups() {
     </div>
 
     <div class="strat-grid">
-      <div class="strat-box" style="--box-col:${L.color}">
+      <div class="strat-box fav">
         <h4>${m.leftTitle}</h4>
         <ol>${m.leftSteps.map(s => `<li>${s}</li>`).join("")}</ol>
       </div>
-      <div class="strat-box" style="--box-col:${R.color}">
+      <div class="strat-box dog">
         <h4>${m.rightTitle}</h4>
         <ol>${m.rightSteps.map(s => `<li>${s}</li>`).join("")}</ol>
       </div>
@@ -368,10 +368,12 @@ function renderMatchups() {
   `;
 }
 
-// ==================== 3. INTERACTIVE 1-1-1-2-2 SIMULATOR ====================
+// ==================== 3. DRAG & DROP + CLICK-TO-SWAP 1-1-1-2-2 SIMULATOR ====================
 let simA = "ding", simB = "mou";
 let lineA = [...BEST_LINEUP.ding];
 let lineB = [...BEST_LINEUP.mou];
+let dragState = null;     // { side: "A"|"B", idx: number, grade: number }
+let selectedSlot = null;  // { side: "A"|"B", idx: number, grade: number } for click/tap swap
 
 function initSimulator() {
   const selA = document.getElementById("simTeamA");
@@ -390,6 +392,7 @@ function initSimulator() {
       lineB = [...BEST_LINEUP[simB]];
     }
     lineA = [...BEST_LINEUP[simA]];
+    selectedSlot = null;
     renderSimulator();
   });
   selB.addEventListener("change", () => {
@@ -400,18 +403,19 @@ function initSimulator() {
       lineA = [...BEST_LINEUP[simA]];
     }
     lineB = [...BEST_LINEUP[simB]];
+    selectedSlot = null;
     renderSimulator();
   });
   document.getElementById("btnAutoBest").addEventListener("click", () => {
     lineA = [...BEST_LINEUP[simA]];
     lineB = [...BEST_LINEUP[simB]];
+    selectedSlot = null;
     renderSimulator();
   });
   renderSimulator();
 }
 
 function calcExactSeriesWin(slotProbs) {
-  // Exact sum over all 2^5 = 32 outcomes of 1-1-1-2-2!
   const pts = [1, 1, 1, 2, 2];
   let teamAWin = 0;
   let expA = 0;
@@ -427,21 +431,36 @@ function calcExactSeriesWin(slotProbs) {
   return { winA: teamAWin * 100, expA, expB: 7 - expA };
 }
 
+function swapSlots(side, idx1, idx2) {
+  if (idx1 === idx2) return;
+  const arr = side === "A" ? lineA : lineB;
+  [arr[idx1], arr[idx2]] = [arr[idx2], arr[idx1]];
+}
+
+function applyDragHighlights(active) {
+  document.querySelectorAll(".drop-zone").forEach(el => {
+    el.classList.remove("can-drop", "cannot-drop", "drag-over");
+    if (!active) return;
+    const sameSide = el.dataset.side === active.side;
+    const sameGrade = Number(el.dataset.grade) === active.grade;
+    const sameIdx = Number(el.dataset.idx) === active.idx;
+    if (sameSide && sameGrade && !sameIdx) el.classList.add("can-drop");
+    else if (!sameIdx || !sameSide) el.classList.add("cannot-drop");
+  });
+}
+
 function renderSimulator() {
   const cA = CLANS[simA], cB = CLANS[simB];
   const probs = SLOT_DEFS.map((_, i) => getPairWin(lineA[i], lineB[i]) / 100);
   const { winA, expA, expB } = calcExactSeriesWin(probs);
   const winB = 100 - winA;
 
-  // Duplicate check
-  const dupA = new Set(lineA).size < 5;
-  const dupB = new Set(lineB).size < 5;
-  const warnEl = document.getElementById("simWarning");
-  if (dupA || dupB) {
-    warnEl.hidden = false;
-    warnEl.textContent = `⚠️ 注意：${dupA ? cA.name : ""}${dupA && dupB ? " 與 " : ""}${dupB ? cB.name : ""} 目前有重複上場的選手（正式賽制每位選手僅能出戰 1 棒），請調整或按「一鍵套用 AI 最佳排陣」。`;
+  const stateEl = document.getElementById("simSelectionState");
+  if (selectedSlot) {
+    const pSel = PLAYER_BY_ID[(selectedSlot.side === "A" ? lineA : lineB)[selectedSlot.idx]];
+    stateEl.innerHTML = `已選取 <strong>${pSel.name}</strong>，請點擊同側另一位${selectedSlot.grade === 1 ? "一年級" : "二年級"}棒次互換`;
   } else {
-    warnEl.hidden = true;
+    stateEl.textContent = "拖曳或點擊頭像即可快速互換棒次";
   }
 
   document.getElementById("simSummary").innerHTML = `
@@ -449,74 +468,138 @@ function renderSimulator() {
       <div class="sim-sum-side">
         <img src="${cA.badge}" alt="${cA.name}" />
         <div>
-          <div style="font-weight:900;color:${cA.color}">${cA.name}</div>
-          <div class="sim-sum-pct" style="color:${cA.color}">${winA.toFixed(1)}%</div>
+          <div style="font-weight:800">${cA.name}</div>
+          <div class="sim-sum-pct left-col">${winA.toFixed(1)}%</div>
         </div>
       </div>
       <div class="sim-sum-mid">
-        <span class="muted" style="font-size:0.82rem;">目前排陣預期比分</span>
+        <span class="muted" style="font-size:0.8rem;">目前排陣預期比分</span>
         <strong>${expA.toFixed(2)} : ${expB.toFixed(2)}</strong>
-        <span class="muted" style="font-size:0.78rem;">先拿 4 分晉級</span>
+        <span class="muted" style="font-size:0.76rem;">先拿 4 分晉級</span>
       </div>
       <div class="sim-sum-side right">
         <img src="${cB.badge}" alt="${cB.name}" />
         <div>
-          <div style="font-weight:900;color:${cB.color}">${cB.name}</div>
-          <div class="sim-sum-pct" style="color:${cB.color}">${winB.toFixed(1)}%</div>
+          <div style="font-weight:800">${cB.name}</div>
+          <div class="sim-sum-pct">${winB.toFixed(1)}%</div>
         </div>
       </div>
     </div>
     <div class="prob-split-bar" style="margin-bottom:0">
-      <span style="width:${winA}%;background:${cA.color}"></span>
-      <span style="width:${winB}%;background:${cB.color}"></span>
+      <span class="bar-left" style="width:${winA}%"></span>
+      <span class="bar-right" style="width:${winB}%"></span>
     </div>
   `;
 
   const slotsEl = document.getElementById("simSlots");
   slotsEl.innerHTML = SLOT_DEFS.map((sd, idx) => {
-    const poolA = PLAYERS.filter(p => p.clan === simA && p.grade === sd.grade);
-    const poolB = PLAYERS.filter(p => p.clan === simB && p.grade === sd.grade);
     const pA = PLAYER_BY_ID[lineA[idx]];
     const pB = PLAYER_BY_ID[lineB[idx]];
     const pctA = getPairWin(pA.id, pB.id);
     const pctB = +(100 - pctA).toFixed(1);
+    const selA = selectedSlot && selectedSlot.side === "A" && selectedSlot.idx === idx;
+    const selB = selectedSlot && selectedSlot.side === "B" && selectedSlot.idx === idx;
+
     return `
       <div class="sim-row ${sd.pts === 2 ? "is-two" : ""}">
         <div class="sim-slot-meta">
           <strong>${sd.label}</strong>
           <span>${sd.pts} 分戰</span>
         </div>
-        <div class="sim-fighter">
-          <img src="${pA.sprite}" alt="${pA.name}" />
-          <select data-side="A" data-idx="${idx}">
-            ${poolA.map(x => `<option value="${x.id}" ${x.id === pA.id ? "selected" : ""}>${x.name}（${x.char}｜${x.rr}）</option>`).join("")}
-          </select>
+
+        <div class="drop-zone ${selA ? "is-selected" : ""}" draggable="true" data-side="A" data-idx="${idx}" data-grade="${sd.grade}" title="拖曳或點擊互換棒次">
+          <span class="drag-grip" aria-hidden="true">⋮⋮</span>
+          <div class="avatar-chip-img"><img src="${pA.sprite}" alt="${pA.name}" /></div>
+          <div class="fighter-info">
+            <div class="fighter-name">${pA.name}</div>
+            <div class="fighter-sub">${pA.char}・循環賽 ${pA.rr}・${pA.rank.split(" ")[0]}</div>
+          </div>
         </div>
+
         <div class="sim-mid-prob">
           <div class="sim-mid-nums">
-            <span style="color:${cA.color}">${pctA.toFixed(1)}%</span>
-            <span style="color:${cB.color}">${pctB.toFixed(1)}%</span>
+            <span class="p-left">${pctA.toFixed(1)}%</span>
+            <span class="p-right">${pctB.toFixed(1)}%</span>
           </div>
           <div class="mini-bar">
-            <span style="width:${pctA}%;background:${cA.color}"></span>
-            <span style="width:${pctB}%;background:${cB.color}"></span>
+            <span class="bar-left" style="width:${pctA}%"></span>
+            <span class="bar-right" style="width:${pctB}%"></span>
           </div>
         </div>
-        <div class="sim-fighter right">
-          <img src="${pB.sprite}" alt="${pB.name}" />
-          <select data-side="B" data-idx="${idx}">
-            ${poolB.map(x => `<option value="${x.id}" ${x.id === pB.id ? "selected" : ""}>${x.name}（${x.char}｜${x.rr}）</option>`).join("")}
-          </select>
+
+        <div class="drop-zone right ${selB ? "is-selected" : ""}" draggable="true" data-side="B" data-idx="${idx}" data-grade="${sd.grade}" title="拖曳或點擊互換棒次">
+          <span class="drag-grip" aria-hidden="true">⋮⋮</span>
+          <div class="avatar-chip-img"><img src="${pB.sprite}" alt="${pB.name}" /></div>
+          <div class="fighter-info">
+            <div class="fighter-name">${pB.name}</div>
+            <div class="fighter-sub">${pB.char}・循環賽 ${pB.rr}・${pB.rank.split(" ")[0]}</div>
+          </div>
         </div>
       </div>
     `;
   }).join("");
 
-  slotsEl.querySelectorAll("select").forEach(sel => {
-    sel.addEventListener("change", () => {
-      const idx = Number(sel.dataset.idx);
-      if (sel.dataset.side === "A") lineA[idx] = sel.value;
-      else lineB[idx] = sel.value;
+  if (selectedSlot) applyDragHighlights(selectedSlot);
+
+  slotsEl.querySelectorAll(".drop-zone").forEach(zone => {
+    const side = zone.dataset.side;
+    const idx = Number(zone.dataset.idx);
+    const grade = Number(zone.dataset.grade);
+
+    // HTML5 Drag & Drop
+    zone.addEventListener("dragstart", e => {
+      dragState = { side, idx, grade };
+      selectedSlot = null;
+      zone.classList.add("is-dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", `${side}:${idx}`);
+      setTimeout(() => applyDragHighlights(dragState), 0);
+    });
+    zone.addEventListener("dragend", () => {
+      zone.classList.remove("is-dragging");
+      dragState = null;
+      applyDragHighlights(null);
+    });
+    zone.addEventListener("dragover", e => {
+      if (!dragState) return;
+      if (dragState.side === side && dragState.grade === grade && dragState.idx !== idx) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        zone.classList.add("drag-over");
+      }
+    });
+    zone.addEventListener("dragleave", () => {
+      zone.classList.remove("drag-over");
+    });
+    zone.addEventListener("drop", e => {
+      e.preventDefault();
+      zone.classList.remove("drag-over");
+      if (dragState && dragState.side === side && dragState.grade === grade && dragState.idx !== idx) {
+        swapSlots(side, dragState.idx, idx);
+        dragState = null;
+        renderSimulator();
+      }
+    });
+
+    // Click / Tap-to-swap (super friendly on mobile!)
+    zone.addEventListener("click", () => {
+      if (!selectedSlot) {
+        selectedSlot = { side, idx, grade };
+        renderSimulator();
+        return;
+      }
+      if (selectedSlot.side === side && selectedSlot.idx === idx) {
+        selectedSlot = null;
+        renderSimulator();
+        return;
+      }
+      if (selectedSlot.side === side && selectedSlot.grade === grade) {
+        swapSlots(side, selectedSlot.idx, idx);
+        selectedSlot = null;
+        renderSimulator();
+        return;
+      }
+      selectedSlot = { side, idx, grade };
       renderSimulator();
     });
   });
@@ -567,9 +650,9 @@ function renderRoster() {
   document.getElementById("rosterGrid").innerHTML = list.map(p => {
     const c = CLANS[p.clan];
     return `
-      <article class="player-card" style="--clan-color:${c.color}">
+      <article class="player-card">
         <div class="p-head">
-          <span class="p-clan-tag">${c.name}</span>
+          <span class="p-clan-tag"><img src="${c.badge}" alt="" />${c.name}</span>
           <span class="p-role-tag">${p.role}</span>
         </div>
         <div class="p-sprite-box">

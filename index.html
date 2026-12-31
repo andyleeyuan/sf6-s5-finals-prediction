@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>《人鬼師徒 S5：格鬥大祭》總決賽 AI 預測分析戰情室</title>
-  <meta name="description" content="《人鬼師徒 S5》快打旋風 6 總決賽 AI 預測分析：1-1-1-2-2 殘酷七分制、EP.05 冒泡賽六大對局策略、互動排點模擬器與 24 位選手全立繪戰力牆。" />
-  <meta property="og:title" content="《人鬼師徒 S5：格鬥大祭》總決賽 AI 預測分析戰情室" />
-  <meta property="og:description" content="2027/01/03 17:00 松菸 4 號倉庫！四大門派奪冠機率、六大對局攻略與互動式 1-1-1-2-2 排點模擬器。" />
+  <title>《人鬼師徒 S5：格鬥大祭》總決賽 AI 預測分析</title>
+  <meta name="description" content="《人鬼師徒 S5》快打旋風 6 總決賽 AI 預測分析：1-1-1-2-2 殘酷七分制、EP.05 冒泡賽六大對局策略、拖曳人頭互動排點模擬器與 24 位選手全立繪戰力牆。" />
+  <meta property="og:title" content="《人鬼師徒 S5：格鬥大祭》總決賽 AI 預測分析" />
+  <meta property="og:description" content="2027/01/03 17:00 松菸 4 號倉庫！四大門派奪冠機率、六大對局攻略與拖曳人頭排點模擬器。" />
   <meta property="og:image" content="assets/hero_24.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- Sticky Top Nav -->
@@ -19,14 +19,14 @@
     <div class="container topbar-inner">
       <a class="brand" href="#top">
         <span class="brand-badge">S5</span>
-        <span>人鬼師徒 <strong>格鬥大祭</strong> 戰情室</span>
+        <span>人鬼師徒 <strong>格鬥大祭</strong></span>
       </a>
       <nav class="nav-links">
-        <a href="#mv">🎬 前導 MV</a>
+        <a href="#mv">前導 MV</a>
         <a href="#odds">奪冠預測</a>
         <a href="#rules">1-1-1-2-2 賽制</a>
-        <a href="#matchups">六大對局策略</a>
-        <a href="#simulator">排點模擬器</a>
+        <a href="#matchups">六大對局</a>
+        <a href="#simulator">拖曳排點模擬</a>
         <a href="#roster">24 人戰力牆</a>
       </nav>
     </div>
@@ -34,38 +34,43 @@
 
   <!-- Hero Section -->
   <section id="top" class="hero">
-    <div class="hero-bg">
-      <img src="assets/hero_24.webp" alt="人鬼師徒 S5 四大門派 24 人全員集結" />
-      <div class="hero-scrim"></div>
-    </div>
-    <div class="container hero-content">
-      <div class="event-pill">
-        <span class="dot"></span>
-        <span>2027 / 01 / 03（日）17:00 - 22:00 ｜ 台北松山文創園區 4 號倉庫 ｜ 玩樂幫 Twitch 直播</span>
+    <div class="container hero-grid">
+      <div>
+        <div class="event-pill">
+          <span class="dot"></span>
+          <span>2027/01/03（日）17:00-22:00 ｜ 松菸 4 號倉庫 ｜ 玩樂幫 Twitch</span>
+        </div>
+        <h1 class="hero-title">
+          人鬼師徒 S5 總決賽<br />
+          <span class="accent-text">格鬥大祭</span> AI 預測戰情室
+        </h1>
+        <p class="hero-desc">
+          基於 EP.02–EP.04 完整對戰紀錄、跨池強度校正（+119.8 Elo）與 1-1-1-2-2 後選權賽局模型，
+          快速掌握四大門派奪冠機率、六大冒泡賽對局攻略，並直接拖曳選手頭像模擬最佳排點。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#simulator">拖曳人頭排點模擬</a>
+          <a class="btn btn-secondary" href="#mv">觀看《格鬥大祭》前導 MV</a>
+        </div>
       </div>
-      <h1 class="hero-title">
-        <span class="hero-sub">《快打旋風 6》人鬼師徒 第五季 總決賽</span>
-        格鬥大祭・AI 預測分析
-      </h1>
-      <p class="hero-desc">
-        彙整 EP.02–EP.04 完整對戰紀錄、跨池強度校正（+119.8 Elo）與 1-1-1-2-2 後選權賽局模型，
-        深度拆解四大門派奪冠路徑、六大對局致勝公式，並支援互動排點勝率即時模擬。
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-gold" href="#mv">🎬 觀看《格鬥大祭》前導 MV</a>
-        <a class="btn btn-ghost" href="#simulator">⚔️ 1-1-1-2-2 排點模擬器</a>
-        <a class="btn btn-ghost" href="#matchups">📊 六大對局攻略</a>
+
+      <div class="hero-visual">
+        <img src="assets/hero_24.webp" alt="人鬼師徒 S5 四大門派 24 人全員集結" />
+        <div class="hero-caption">
+          <span>四大門派・4 位導師 × 20 位實況主</span>
+          <span>牌位同步：2026/12/31 14:36</span>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Section 0: Official Preview MV Theater -->
-  <section id="mv" class="section mv-section">
+  <!-- Section 0: Official Preview MV -->
+  <section id="mv" class="section">
     <div class="container">
       <div class="section-head">
         <span class="kicker">OFFICIAL PREVIEW MV</span>
-        <h2>🎬 《格鬥大祭》總決賽前導 MV</h2>
-        <p class="muted">先看 3 分半熱血應援前導片，感受四大門派 24 人全員集結的氣勢——點擊下方章節可直接跳轉至各門派專屬段落！</p>
+        <h2>《格鬥大祭》總決賽前導 MV</h2>
+        <p class="muted">點擊播放器下方章節標籤，可直接跳轉至四大門派專屬段落。</p>
       </div>
 
       <div class="mv-theater">
@@ -80,50 +85,49 @@
             allowfullscreen>
           </iframe>
         </div>
-
         <div class="mv-toolbar">
           <div id="mvChapters" class="mv-chapters"></div>
-          <a class="btn btn-yt" href="https://www.youtube.com/watch?v=DMQjWPb531U" target="_blank" rel="noopener noreferrer">
-            ▶ 在 YouTube 開啟
+          <a class="btn btn-secondary" href="https://www.youtube.com/watch?v=DMQjWPb531U" target="_blank" rel="noopener noreferrer">
+            在 YouTube 開啟 ↗
           </a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Section 1: Championship Odds -->
+  <!-- Section 1: Championship Odds Bento -->
   <section id="odds" class="section">
     <div class="container">
       <div class="section-head">
-        <span class="kicker">CHAMPIONSHIP PROBABILITY</span>
+        <span class="kicker">CHAMPIONSHIP ODDS</span>
         <h2>EP.05 冒泡賽奪冠機率總覽</h2>
-        <p class="muted">模型口徑：純 EP.03＋EP.04 共 60 場 BO3 循環賽（含加賽獅子丸 2-1 起舒）＋跨池 Elo 校正＋雙邊最優後選權博弈。</p>
+        <p class="muted">純 EP.03＋EP.04 共 60 場 BO3 循環賽（含加賽獅子丸 2-1 起舒）＋跨池 Elo 校正＋雙邊最優後選權賽局模型。</p>
       </div>
       <div id="clanOddsGrid" class="clan-odds-grid"></div>
     </div>
   </section>
 
-  <!-- Section 2: 1-1-1-2-2 Rules & Gauntlet -->
-  <section id="rules" class="section section-alt">
+  <!-- Section 2: 1-1-1-2-2 Rules -->
+  <section id="rules" class="section">
     <div class="container">
       <div class="section-head">
         <span class="kicker">TOURNAMENT FORMAT</span>
-        <h2>1-1-1-2-2 殘酷七分制 × 後選權博弈</h2>
-        <p class="muted">每輪 5 場 BO3 總分 7 分，先拿 4 分晉級（無平手）。贏 3 場 1 分戰依然可能 3:4 慘遭淘汰！</p>
+        <h2>1-1-1-2-2 七分制與後選權博弈</h2>
+        <p class="muted">每輪 5 場 BO3 總分 7 分，先拿 4 分晉級。贏下 3 場 1 分戰依然可能 3:4 遭淘汰。</p>
       </div>
 
       <div class="score-bar-wrap">
-        <div class="slot-card slot-1">
+        <div class="slot-card">
           <span class="slot-pts">1 分</span>
           <strong>一年級前鋒</strong>
           <small>雙方盲交出牌</small>
         </div>
-        <div class="slot-card slot-1">
+        <div class="slot-card">
           <span class="slot-pts">1 分</span>
           <strong>二年級前鋒</strong>
           <small>依後選權排點</small>
         </div>
-        <div class="slot-card slot-1">
+        <div class="slot-card">
           <span class="slot-pts">1 分</span>
           <strong>一年級中堅</strong>
           <small>依後選權排點</small>
@@ -142,91 +146,87 @@
 
       <div class="rule-insights">
         <div class="insight-card">
-          <h3>📐 數學門檻：1 分區「1 勝 = 0 勝」</h3>
+          <h3>數學門檻：1 分區「1 勝 = 0 勝」</h3>
           <ul>
             <li>1 分區拿 <strong>0 勝或 1 勝</strong> → 2 分大將區必須 <strong>2-0 全勝</strong> 才能拿到 4 分。</li>
-            <li>1 分區拿 <strong>2 勝或 3 勝</strong> → 2 分大將區只要 <strong>1-1</strong> 即可直接過關。</li>
-            <li>因此弱隊只要鎖死「<strong>雙大將 2+2 = 4 分</strong>」，就算前面 3 場全輸也能 <strong>4:3 爆冷晉級</strong>！</li>
+            <li>1 分區拿 <strong>2 勝或 3 勝</strong> → 2 分大將區只要 <strong>1-1</strong> 即可過關。</li>
+            <li>弱隊只要鎖死「<strong>雙大將 2+2 = 4 分</strong>」，即使前面 3 場全輸也能 <strong>4:3 爆冷晉級</strong>。</li>
           </ul>
         </div>
         <div class="insight-card">
-          <h3>🎯 冒泡賽階梯與「後選權」分配</h3>
+          <h3>冒泡賽階梯與後選權分配</h3>
           <div class="gauntlet-flow">
-            <div class="g-step">
-              <span class="g-tag">R1</span>
-              <span>#3 速雲步 vs #4 心奧流</span>
-            </div>
+            <div class="g-step"><span class="g-tag">R1</span><span>#3 速雲步 vs #4 心奧流</span></div>
             <span class="g-arrow">→</span>
-            <div class="g-step">
-              <span class="g-tag">R2</span>
-              <span>R1 勝者 vs #2 詭鬪謀</span>
-            </div>
+            <div class="g-step"><span class="g-tag">R2</span><span>R1 勝者 vs #2 詭鬪謀</span></div>
             <span class="g-arrow">→</span>
-            <div class="g-step g-final">
-              <span class="g-tag">FINAL</span>
-              <span>R2 勝者 vs #1 定心拳</span>
-            </div>
+            <div class="g-step g-final"><span class="g-tag">FINAL</span><span>R2 勝者 vs #1 定心拳</span></div>
           </div>
-          <p class="muted small-note">高種子擁有「先選要搶一年級還是二年級後選權」的優先權；另一組後選權則歸低種子，形成最刺激的雙邊田忌賽馬！</p>
+          <p class="muted small-note">高種子可先選「一年級」或「二年級」後選權，另一組後選權則歸低種子，形成雙邊田忌賽馬。</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Section 3: Six Matchups Deep Dive -->
+  <!-- Section 3: Six Matchups -->
   <section id="matchups" class="section">
     <div class="container">
       <div class="section-head">
         <span class="kicker">HEAD-TO-HEAD STRATEGY</span>
-        <h2>EP.05 冒泡賽・六大可能對局完整攻略</h2>
-        <p class="muted">點擊下方頁籤切換任意可能對局，查看校正勝率、關鍵單挑對位與雙方致勝／爆冷劇本。</p>
+        <h2>EP.05 冒泡賽・六大可能對局攻略</h2>
+        <p class="muted">依冒泡賽正式順序檢視各輪可能對決的校正勝率、關鍵單挑與雙方致勝／爆冷劇本。</p>
       </div>
       <div id="matchupTabs" class="matchup-tabs" role="tablist"></div>
       <div id="matchupPanel" class="matchup-panel"></div>
     </div>
   </section>
 
-  <!-- Section 4: Interactive 1-1-1-2-2 Lineup Simulator -->
-  <section id="simulator" class="section section-alt">
+  <!-- Section 4: Drag-and-Drop Simulator -->
+  <section id="simulator" class="section">
     <div class="container">
       <div class="section-head">
         <span class="kicker">INTERACTIVE SIMULATOR</span>
-        <h2>⚔️ 1-1-1-2-2 排點對決模擬器</h2>
-        <p class="muted">自由選擇兩支門派並調整 5 棒出戰人選，即時計算精確 32 種勝負組合下的整輪團隊勝率與預期比分！</p>
+        <h2>拖曳人頭・1-1-1-2-2 排點對決模擬器</h2>
+        <p class="muted">直接拖曳同組別選手頭像互換棒次（手機可直接點一下選手再點目標棒次交換），即時精算 32 種勝負組合下的整輪勝率。</p>
       </div>
 
       <div class="sim-controls">
         <div class="sim-team-picker">
-          <label for="simTeamA">左側門派（藍方）</label>
+          <label for="simTeamA">左側門派（紅標）</label>
           <select id="simTeamA"></select>
         </div>
-        <button id="btnAutoBest" class="btn btn-gold" type="button">✨ 一鍵套用 AI 最佳排陣</button>
+        <button id="btnAutoBest" class="btn btn-primary" type="button">一鍵套用 AI 最佳排陣</button>
         <div class="sim-team-picker">
-          <label for="simTeamB">右側門派（紅方）</label>
+          <label for="simTeamB">右側門派（黑標）</label>
           <select id="simTeamB"></select>
         </div>
       </div>
 
       <div id="simSummary" class="sim-summary"></div>
-      <div id="simWarning" class="sim-warning" hidden></div>
+
+      <div class="sim-hint">
+        <span><strong>操作提示：</strong>按住任意選手頭像卡片拖到同側、同組別棒次即可自動互換（一年級 ↔ 一年級、二年級 ↔ 二年級，系統自動防重複）。</span>
+        <span id="simSelectionState">點選或拖曳頭像開始排點</span>
+      </div>
+
       <div id="simSlots" class="sim-slots"></div>
     </div>
   </section>
 
-  <!-- Section 5: 24-Character Full Roster -->
+  <!-- Section 5: 24-Character Roster -->
   <section id="roster" class="section">
     <div class="container">
       <div class="section-head">
         <span class="kicker">FULL 24-CHARACTER ROSTER</span>
         <h2>四大門派 24 位選手全立繪戰力牆</h2>
-        <p class="muted">收錄 4 位導師與 20 位參賽實況主（最新牌位同步自官方榜單：2026/12/31 14:36，含 EP.02 KOF 與 EP.03–04 循環賽完整數據）。</p>
+        <p class="muted">收錄 4 位導師與 20 位參賽實況主（最新牌位同步自官方榜單：2026/12/31 14:36，含 EP.02 KOF 與 EP.03–04 循環賽數據）。</p>
       </div>
 
       <div class="roster-filters">
         <div id="clanFilterGroup" class="filter-group"></div>
         <div id="roleFilterGroup" class="filter-group"></div>
         <div class="sort-wrap">
-          <label for="rosterSort">排序：</label>
+          <label for="rosterSort">排序</label>
           <select id="rosterSort">
             <option value="clan">依門派分組</option>
             <option value="totalRate">總勝率（高→低）</option>
@@ -247,6 +247,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
