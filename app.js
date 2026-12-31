@@ -407,6 +407,7 @@ function renderMatchups() {
 
 // ==================== 3. AUTHENTIC LIVE DRAFT + DRAG-AND-DROP SIMULATOR ====================
 const SEED_ORDER = { ding: 1, mou: 2, su: 3, xin: 4 };
+let uiLevel = "simple";     // "simple" | "advanced"
 let simMode = "draft";      // "draft" | "quick"
 let ctrlMode = "humanA";    // "humanA" | "humanB" | "both"
 let aiStyle = "mixed";      // "mixed" | "nash" | "exploit"
@@ -677,6 +678,23 @@ function initSimulator() {
   selA.value = simA;
   selB.value = simB;
 
+  // Simple vs Advanced UI level toggle
+  const tabSimple = document.getElementById("tabUiSimple");
+  const tabAdv = document.getElementById("tabUiAdv");
+  tabSimple.addEventListener("click", () => {
+    uiLevel = "simple";
+    tabSimple.classList.add("active");
+    tabAdv.classList.remove("active");
+    document.getElementById("weightPanel").hidden = true;
+    renderSimulator();
+  });
+  tabAdv.addEventListener("click", () => {
+    uiLevel = "advanced";
+    tabAdv.classList.add("active");
+    tabSimple.classList.remove("active");
+    renderSimulator();
+  });
+
   // Mode toggle
   const tabDraft = document.getElementById("tabModeDraft");
   const tabQuick = document.getElementById("tabModeQuick");
@@ -935,14 +953,17 @@ function renderDraftConsole() {
     const oppUsual = PLAYER_BY_ID[BEST_LINEUP[oppClan][0]];
     const bestCounter = [...pool].sort((a, b) => getPairWin(b.id, oppUsual.id) - getPairWin(a.id, oppUsual.id))[0];
     const bestPct = getPairWin(bestCounter.id, oppUsual.id).toFixed(1);
+    const scoutHtml = uiLevel === "advanced" ? `
+      <div class="scout-tip">
+        <strong>📋 賽前情蒐：</strong>對手【${CLANS[oppClan].name}】常規最常盲交 <strong>${oppUsual.name}</strong>；若想賭反抓可派 <strong>${bestCounter.name}（對位 ${bestPct}%）</strong>，但若對方臨場變陣將有風險！
+      </div>
+    ` : "";
     bodyHtml = `
       <div class="draft-prompt-head">
         <div class="draft-prompt-title">🃏 請【${clanName}】點選 1 位一年級選手，盲交放上「一年級前鋒（1 分）」：</div>
         <div class="draft-log">${draft.log}</div>
       </div>
-      <div class="scout-tip">
-        <strong>📋 賽前情蒐：</strong>對手【${CLANS[oppClan].name}】常規最常盲交 <strong>${oppUsual.name}</strong>；若想賭反抓可派 <strong>${bestCounter.name}（對位 ${bestPct}%）</strong>，但若對方臨場變陣將有風險！
-      </div>
+      ${scoutHtml}
       <div class="draft-candidates">
         ${pool.map(p => `
           <button class="cand-card" data-pick="${p.id}" type="button">
@@ -1148,7 +1169,7 @@ function findBestCounterLineup(myClan, oppLine) {
 function renderReviewPanel() {
   const el = document.getElementById("reviewPanel");
   if (!el) return;
-  if (!isLineupComplete()) {
+  if (uiLevel !== "advanced" || !isLineupComplete()) {
     el.hidden = true;
     return;
   }
@@ -1208,14 +1229,17 @@ function renderSimulator() {
   const complete = isLineupComplete();
 
   // Priority badges + mode buttons visibility
+  const isAdv = uiLevel === "advanced";
   document.getElementById("badgePriorityA").innerHTML = prioritySide === "A" ? `<span class="prio-badge">👑 優先權</span>` : "";
   document.getElementById("badgePriorityB").innerHTML = prioritySide === "B" ? `<span class="prio-badge">👑 優先權</span>` : "";
   document.getElementById("ctrlModeWrap").hidden = simMode !== "draft";
-  document.getElementById("aiStyleWrap").hidden = simMode !== "draft" || ctrlMode === "both";
-  document.getElementById("btnSwapPriority").hidden = simMode !== "draft";
+  document.getElementById("aiStyleWrap").hidden = !isAdv || simMode !== "draft" || ctrlMode === "both";
+  document.getElementById("btnToggleWeights").hidden = !isAdv;
+  document.getElementById("btnSwapPriority").hidden = !isAdv || simMode !== "draft";
   document.getElementById("btnRestartDraft").hidden = simMode !== "draft";
   document.getElementById("btnAutoBest").hidden = simMode !== "quick";
   document.getElementById("quickHint").hidden = simMode !== "quick";
+  if (!isAdv) document.getElementById("weightPanel").hidden = true;
 
   const wBtn = document.getElementById("btnToggleWeights");
   if (wBtn) wBtn.textContent = hasCustomWeights() ? "🎛️ 個人權重（已套用 ●）" : "🎛️ 個人看法／選手狀態微調";

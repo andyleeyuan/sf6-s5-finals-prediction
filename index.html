@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <!-- Sticky Top Nav -->
@@ -199,16 +199,20 @@
       </div>
 
       <div class="mode-switch-bar">
+        <div class="seg-group" role="tablist" aria-label="介面深度">
+          <button id="tabUiSimple" class="seg-btn active" type="button">🟢 簡單模式</button>
+          <button id="tabUiAdv" class="seg-btn" type="button">🔧 進階模式（導師沙盤）</button>
+        </div>
         <div class="seg-group" role="tablist" aria-label="模擬器模式">
-          <button id="tabModeDraft" class="seg-btn active" type="button">🃏 實際亮牌博弈模式</button>
-          <button id="tabModeQuick" class="seg-btn" type="button">⚡ 快速拖曳排點模式</button>
+          <button id="tabModeDraft" class="seg-btn active" type="button">🃏 實際亮牌博弈</button>
+          <button id="tabModeQuick" class="seg-btn" type="button">⚡ 快速拖曳排點</button>
         </div>
         <div id="ctrlModeWrap" class="seg-group" aria-label="控制方設定">
-          <button class="seg-btn active" data-ctrl="humanA" type="button">手動左側 vs 電腦右側</button>
-          <button class="seg-btn" data-ctrl="humanB" type="button">電腦左側 vs 手動右側</button>
+          <button class="seg-btn active" data-ctrl="humanA" type="button">手動左 vs 電腦右</button>
+          <button class="seg-btn" data-ctrl="humanB" type="button">電腦左 vs 手動右</button>
           <button class="seg-btn" data-ctrl="both" type="button">雙邊手動</button>
         </div>
-        <div id="aiStyleWrap" class="seg-group" aria-label="AI 執教風格">
+        <div id="aiStyleWrap" class="seg-group" aria-label="AI 執教風格" hidden>
           <button class="seg-btn active" data-aistyle="mixed" type="button" title="70% 走賽局最優解、30% 臨場變陣奇襲">🎲 實戰混合 AI</button>
           <button class="seg-btn" data-aistyle="nash" type="button" title="嚴格走 Minimax / 納許保底最優解">🛡️ 穩健均衡 AI</button>
           <button class="seg-btn" data-aistyle="exploit" type="button" title="預判對手常規排陣、主動抓人反對策">🎯 讀心反抓 AI</button>
@@ -292,6 +296,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
