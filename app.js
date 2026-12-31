@@ -3,7 +3,7 @@ const CLANS = {
     id: "ding", name: "定心拳", seed: "#1 守擂魔王", color: "#ffc041",
     badge: "assets/badges/ding.webp", mentor: "uma", ace: "dingyi",
     finalsProb: 100.0, champProb: 66.5,
-    trait: "二年級全場最強（丁義 1619 MR＋小亮 1506 MR）、一年級全線無短板，坐擁決賽守擂優勢。"
+    trait: "二年級全場最強（丁義 1704 MR 宗師＋小亮 1603 MR 高階大師）、一年級全線無短板，坐擁決賽守擂優勢。"
   },
   mou: {
     id: "mou", name: "詭鬪謀", seed: "#2 頭號挑戰者", color: "#45c3ff",
@@ -33,32 +33,32 @@ const PLAYERS = [
   { id: "keelung", name: "基隆東", clan: "xin", role: "導師", grade: 0, char: "熱血導師", ctrl: "C", rank: "格鬥圈老大哥", rankScore: 2200, sprite: "assets/sprites/keelung.webp", total: "導師", totalRate: null, rr: "-", rrRate: null, kof: "-", badge: "心奧流總教練" },
 
   // 定心拳 Students
-  { id: "dingyi", name: "丁義", clan: "ding", role: "二年級（大師兄）", grade: 2, char: "路克", ctrl: "M", rank: "高階大師 (1619 MR)", rankScore: 1619, sprite: "assets/sprites/dingyi.webp", total: "11-5", totalRate: 68.8, rr: "5-1", rrRate: 83.3, kof: "6-4", badge: "全場最高 MR 王牌" },
-  { id: "xiaoliang", name: "小亮", clan: "ding", role: "二年級（二師兄）", grade: 2, char: "C. Viper", ctrl: "C", rank: "大師 (1506 MR)", rankScore: 1506, sprite: "assets/sprites/xiaoliang.webp", total: "5-8", totalRate: 38.5, rr: "4-2", rrRate: 66.7, kof: "1-6", badge: "循環賽大幅覺醒" },
-  { id: "qili", name: "齊力", clan: "ding", role: "一年級（師弟妹）", grade: 1, char: "英格麗特", ctrl: "M", rank: "大師 (1376 MR)", rankScore: 1376, sprite: "assets/sprites/qili.webp", total: "10-3", totalRate: 76.9, rr: "4-2", rrRate: 66.7, kof: "6-1", badge: "全聯盟總勝率 #1" },
-  { id: "kirali", name: "煌Kirali", clan: "ding", role: "一年級（師弟妹）", grade: 1, char: "Arjun", ctrl: "C", rank: "鑽石 3 (22422 LP)", rankScore: 1224, sprite: "assets/sprites/kirali.webp", total: "10-7", totalRate: 58.8, rr: "3-3", rrRate: 50.0, kof: "7-4", badge: "高階鑽石穩定輸出" },
-  { id: "linqin", name: "林檎", clan: "ding", role: "一年級（師弟妹）", grade: 1, char: "Mai", ctrl: "C", rank: "白金 4 (16600 LP)", rankScore: 1166, sprite: "assets/sprites/linqin.webp", total: "8-8", totalRate: 50.0, rr: "4-2", rrRate: 66.7, kof: "4-6", badge: "循環賽 4-2 奇兵" },
+  { id: "dingyi", name: "丁義", clan: "ding", role: "二年級（大師兄）", grade: 2, char: "路克", ctrl: "M", rank: "宗師 Grand Master (1,704 MR)", rankScore: 1704, sprite: "assets/sprites/dingyi.webp", total: "11-5", totalRate: 68.8, rr: "5-1", rrRate: 83.3, kof: "6-4", badge: "1704 MR 宗師王牌" },
+  { id: "xiaoliang", name: "小亮", clan: "ding", role: "二年級（二師兄）", grade: 2, char: "C. Viper", ctrl: "C", rank: "高階大師 (1,603 MR)", rankScore: 1603, sprite: "assets/sprites/xiaoliang.webp", total: "5-8", totalRate: 38.5, rr: "4-2", rrRate: 66.7, kof: "1-6", badge: "突破 1600 高階大師" },
+  { id: "qili", name: "齊力", clan: "ding", role: "一年級（師弟妹）", grade: 1, char: "英格麗特", ctrl: "M", rank: "大師 (1,415 MR)", rankScore: 1415, sprite: "assets/sprites/qili.webp", total: "10-3", totalRate: 76.9, rr: "4-2", rrRate: 66.7, kof: "6-1", badge: "全聯盟總勝率 #1" },
+  { id: "kirali", name: "煌Kirali", clan: "ding", role: "一年級（師弟妹）", grade: 1, char: "Arjun", ctrl: "C", rank: "鑽石 3 (22,387 LP)", rankScore: 1224, sprite: "assets/sprites/kirali.webp", total: "10-7", totalRate: 58.8, rr: "3-3", rrRate: 50.0, kof: "7-4", badge: "高階鑽石穩定輸出" },
+  { id: "linqin", name: "林檎", clan: "ding", role: "一年級（師弟妹）", grade: 1, char: "Mai", ctrl: "C", rank: "白金 4 (16,600 LP)", rankScore: 1166, sprite: "assets/sprites/linqin.webp", total: "8-8", totalRate: 50.0, rr: "4-2", rrRate: 66.7, kof: "4-6", badge: "循環賽 4-2 奇兵" },
 
   // 詭鬪謀 Students
-  { id: "youtiao", name: "油條", clan: "mou", role: "二年級（大師兄）", grade: 2, char: "A.K.I.", ctrl: "C", rank: "大師 (1577 MR)", rankScore: 1577, sprite: "assets/sprites/youtiao.webp", total: "6-9", totalRate: 40.0, rr: "2-4", rrRate: 33.3, kof: "4-5", badge: "曾斬落榜首丁義" },
-  { id: "youwu", name: "悠五", clan: "mou", role: "二年級（二師兄）", grade: 2, char: "C. Viper", ctrl: "C", rank: "大師 (1501 MR)", rankScore: 1501, sprite: "assets/sprites/youwu.webp", total: "5-9", totalRate: 35.7, rr: "3-3", rrRate: 50.0, kof: "2-6", badge: "1501 MR 穩守中堅" },
-  { id: "aru", name: "啊路", clan: "mou", role: "一年級（師弟妹）", grade: 1, char: "Dee Jay", ctrl: "C", rank: "鑽石 2 (20691 LP)", rankScore: 1207, sprite: "assets/sprites/aru.webp", total: "12-6", totalRate: 66.7, rr: "5-1", rrRate: 83.3, kof: "7-5", badge: "手轉三氣・大將 5-0" },
-  { id: "xiaoliu", name: "小六", clan: "mou", role: "一年級（師弟妹）", grade: 1, char: "瑪麗莎", ctrl: "C", rank: "鑽石 2 (21250 LP)", rankScore: 1212, sprite: "assets/sprites/xiaoliu.webp", total: "9-5", totalRate: 64.3, rr: "5-1", rrRate: 83.3, kof: "4-4", badge: "暴力重拳 5-1" },
-  { id: "doudou", name: "豆豆", clan: "mou", role: "一年級（師弟妹）", grade: 1, char: "英格麗特", ctrl: "M", rank: "鑽石 2 (20423 LP)", rankScore: 1204, sprite: "assets/sprites/doudou.webp", total: "6-6", totalRate: 50.0, rr: "2-4", rrRate: 33.3, kof: "4-2", badge: "鑽二戰術前鋒" },
+  { id: "youtiao", name: "油條", clan: "mou", role: "二年級（大師兄）", grade: 2, char: "A.K.I.", ctrl: "C", rank: "大師 (1,577 MR)", rankScore: 1577, sprite: "assets/sprites/youtiao.webp", total: "6-9", totalRate: 40.0, rr: "2-4", rrRate: 33.3, kof: "4-5", badge: "曾斬落榜首丁義" },
+  { id: "youwu", name: "悠五", clan: "mou", role: "二年級（二師兄）", grade: 2, char: "C. Viper", ctrl: "C", rank: "大師 (1,466 MR)", rankScore: 1466, sprite: "assets/sprites/youwu.webp", total: "5-9", totalRate: 35.7, rr: "3-3", rrRate: 50.0, kof: "2-6", badge: "大師級穩守中堅" },
+  { id: "aru", name: "啊路", clan: "mou", role: "一年級（師弟妹）", grade: 1, char: "Dee Jay", ctrl: "C", rank: "鑽石 2 (20,832 LP)", rankScore: 1208, sprite: "assets/sprites/aru.webp", total: "12-6", totalRate: 66.7, rr: "5-1", rrRate: 83.3, kof: "7-5", badge: "手轉三氣・大將 5-0" },
+  { id: "xiaoliu", name: "小六", clan: "mou", role: "一年級（師弟妹）", grade: 1, char: "瑪麗莎", ctrl: "C", rank: "鑽石 2 (21,130 LP)", rankScore: 1211, sprite: "assets/sprites/xiaoliu.webp", total: "9-5", totalRate: 64.3, rr: "5-1", rrRate: 83.3, kof: "4-4", badge: "暴力重拳 5-1" },
+  { id: "doudou", name: "豆豆", clan: "mou", role: "一年級（師弟妹）", grade: 1, char: "英格麗特", ctrl: "M", rank: "鑽石 2 (20,479 LP)", rankScore: 1205, sprite: "assets/sprites/doudou.webp", total: "6-6", totalRate: 50.0, rr: "2-4", rrRate: 33.3, kof: "4-2", badge: "鑽二戰術前鋒" },
 
   // 速雲步 Students
-  { id: "shiziwan", name: "獅子丸", clan: "su", role: "二年級（大師兄）", grade: 2, char: "Jamie", ctrl: "C", rank: "高階大師 (1609 MR)", rankScore: 1609, sprite: "assets/sprites/shiziwan.webp", total: "6-7", totalRate: 46.2, rr: "2-4", rrRate: 33.3, kof: "4-3", badge: "1609 MR 加賽英雄" },
-  { id: "qingyu", name: "清玉", clan: "su", role: "二年級（二師兄）", grade: 2, char: "路克", ctrl: "C", rank: "鑽石 3 (22072 LP)", rankScore: 1221, sprite: "assets/sprites/qingyu.webp", total: "6-11", totalRate: 35.3, rr: "1-5", rrRate: 16.7, kof: "5-6", badge: "EP.04 曾爆冷贏小亮" },
-  { id: "huochai", name: "火柴", clan: "su", role: "一年級（師弟妹）", grade: 1, char: "Juri", ctrl: "M", rank: "白金 3 (15948 LP)", rankScore: 1159, sprite: "assets/sprites/huochai.webp", total: "12-5", totalRate: 70.6, rr: "6-0", rrRate: 100.0, kof: "6-5", badge: "循環賽 6-0 不敗核彈" },
-  { id: "wenwen", name: "紋紋", clan: "su", role: "一年級（師弟妹）", grade: 1, char: "C. Viper", ctrl: "C", rank: "鑽石 3 (21497 LP)", rankScore: 1215, sprite: "assets/sprites/wenwen.webp", total: "3-8", totalRate: 27.3, rr: "2-4", rrRate: 33.3, kof: "1-4", badge: "EP.04 狀態火燙" },
-  { id: "idoce", name: "IDOCE", clan: "su", role: "一年級（師弟妹）", grade: 1, char: "Ed", ctrl: "C", rank: "鑽石 2 (20203 LP)", rankScore: 1202, sprite: "assets/sprites/idoce.webp", total: "7-9", totalRate: 43.8, rr: "1-5", rrRate: 16.7, kof: "6-4", badge: "連升四階潛力股" },
+  { id: "shiziwan", name: "獅子丸", clan: "su", role: "二年級（大師兄）", grade: 2, char: "Jamie", ctrl: "C", rank: "大師 (1,574 MR)", rankScore: 1574, sprite: "assets/sprites/shiziwan.webp", total: "6-7", totalRate: 46.2, rr: "2-4", rrRate: 33.3, kof: "4-3", badge: "1574 MR 加賽英雄" },
+  { id: "qingyu", name: "清玉", clan: "su", role: "二年級（二師兄）", grade: 2, char: "路克", ctrl: "C", rank: "鑽石 3 (21,790 LP)", rankScore: 1218, sprite: "assets/sprites/qingyu.webp", total: "6-11", totalRate: 35.3, rr: "1-5", rrRate: 16.7, kof: "5-6", badge: "EP.04 曾爆冷贏小亮" },
+  { id: "huochai", name: "火柴", clan: "su", role: "一年級（師弟妹）", grade: 1, char: "Juri", ctrl: "M", rank: "白金 4 (16,814 LP)", rankScore: 1168, sprite: "assets/sprites/huochai.webp", total: "12-5", totalRate: 70.6, rr: "6-0", rrRate: 100.0, kof: "6-5", badge: "循環賽 6-0 不敗核彈" },
+  { id: "wenwen", name: "紋紋", clan: "su", role: "一年級（師弟妹）", grade: 1, char: "C. Viper", ctrl: "C", rank: "鑽石 2 (21,340 LP)", rankScore: 1213, sprite: "assets/sprites/wenwen.webp", total: "3-8", totalRate: 27.3, rr: "2-4", rrRate: 33.3, kof: "1-4", badge: "EP.04 狀態火燙" },
+  { id: "idoce", name: "IDOCE", clan: "su", role: "一年級（師弟妹）", grade: 1, char: "Ed", ctrl: "C", rank: "鑽石 2 (20,740 LP)", rankScore: 1207, sprite: "assets/sprites/idoce.webp", total: "7-9", totalRate: 43.8, rr: "1-5", rrRate: 16.7, kof: "6-4", badge: "連升四階潛力股" },
 
   // 心奧流 Students
-  { id: "huanyue", name: "幻月", clan: "xin", role: "二年級（大師兄）", grade: 2, char: "金柏莉", ctrl: "M", rank: "大師 (1499 MR)", rankScore: 1499, sprite: "assets/sprites/huanyue.webp", total: "9-3", totalRate: 75.0, rr: "3-3", rrRate: 50.0, kof: "6-0", badge: "KOF 6-0 全勝紀錄" },
-  { id: "qishu", name: "起舒", clan: "xin", role: "二年級（二師兄）", grade: 2, char: "肯", ctrl: "M", rank: "大師 (1396 MR)", rankScore: 1396, sprite: "assets/sprites/qishu.webp", total: "10-6", totalRate: 62.5, rr: "4-2", rrRate: 66.7, kof: "6-4", badge: "超穩二師兄 66.7%" },
-  { id: "hitomi", name: "実Hitomi", clan: "xin", role: "一年級（師弟妹）", grade: 1, char: "JP", ctrl: "C", rank: "白金 4 (17455 LP)", rankScore: 1175, sprite: "assets/sprites/hitomi.webp", total: "4-8", totalRate: 33.3, rr: "3-3", rrRate: 50.0, kof: "1-5", badge: "心奧流一年級王牌" },
-  { id: "peilei", name: "珮蕾", clan: "xin", role: "一年級（師弟妹）", grade: 1, char: "Lily", ctrl: "M", rank: "白金 1 (13429 LP)", rankScore: 1134, sprite: "assets/sprites/peilei.webp", total: "3-11", totalRate: 21.4, rr: "1-5", rrRate: 16.7, kof: "2-6", badge: "抗壓前鋒奇兵" },
-  { id: "hailier", name: "海莉兒", clan: "xin", role: "一年級（師弟妹）", grade: 1, char: "C. Viper", ctrl: "C", rank: "白金 1 (13011 LP)", rankScore: 1130, sprite: "assets/sprites/hailier.webp", total: "3-11", totalRate: 21.4, rr: "0-6", rrRate: 0.0, kof: "3-5", badge: "戰術犧牲打關鍵" }
+  { id: "huanyue", name: "幻月", clan: "xin", role: "二年級（大師兄）", grade: 2, char: "金柏莉", ctrl: "M", rank: "大師 (1,473 MR)", rankScore: 1473, sprite: "assets/sprites/huanyue.webp", total: "9-3", totalRate: 75.0, rr: "3-3", rrRate: 50.0, kof: "6-0", badge: "KOF 6-0 全勝紀錄" },
+  { id: "qishu", name: "起舒", clan: "xin", role: "二年級（二師兄）", grade: 2, char: "肯", ctrl: "M", rank: "大師 (1,368 MR)", rankScore: 1368, sprite: "assets/sprites/qishu.webp", total: "10-6", totalRate: 62.5, rr: "4-2", rrRate: 66.7, kof: "6-4", badge: "超穩二師兄 66.7%" },
+  { id: "hitomi", name: "実Hitomi", clan: "xin", role: "一年級（師弟妹）", grade: 1, char: "JP", ctrl: "C", rank: "白金 5 (17,914 LP)", rankScore: 1179, sprite: "assets/sprites/hitomi.webp", total: "4-8", totalRate: 33.3, rr: "3-3", rrRate: 50.0, kof: "1-5", badge: "升上白金 5・心奧王牌" },
+  { id: "peilei", name: "珮蕾", clan: "xin", role: "一年級（師弟妹）", grade: 1, char: "Lily", ctrl: "M", rank: "白金 1 (13,379 LP)", rankScore: 1134, sprite: "assets/sprites/peilei.webp", total: "3-11", totalRate: 21.4, rr: "1-5", rrRate: 16.7, kof: "2-6", badge: "抗壓前鋒奇兵" },
+  { id: "hailier", name: "海莉兒", clan: "xin", role: "一年級（師弟妹）", grade: 1, char: "C. Viper", ctrl: "C", rank: "白金 1 (13,011 LP)", rankScore: 1130, sprite: "assets/sprites/hailier.webp", total: "3-11", totalRate: 21.4, rr: "0-6", rrRate: 0.0, kof: "3-5", badge: "戰術犧牲打關鍵" }
 ];
 
 const PLAYER_BY_ID = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
