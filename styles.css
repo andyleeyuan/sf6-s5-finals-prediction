@@ -21,6 +21,7 @@ body {
   font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
   background: var(--bg);
   color: var(--text);
+  font-size: 17px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -28,7 +29,7 @@ body {
 
 .container {
   width: 100%;
-  max-width: 1140px;
+  max-width: 1260px;
   margin: 0 auto;
   padding: 0 24px;
 }
@@ -193,10 +194,10 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 20px;
+  padding: 12px 22px;
   border-radius: var(--radius-sm);
-  font-weight: 700;
-  font-size: 0.9rem;
+  font-weight: 800;
+  font-size: 1rem;
   text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
@@ -628,10 +629,10 @@ body {
   color: var(--text-secondary);
   border: none;
   border-radius: 7px;
-  padding: 7px 13px;
+  padding: 9px 16px;
   font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: 800;
   cursor: pointer;
   transition: all 0.14s;
 }
@@ -648,9 +649,9 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 2px 8px;
+  font-size: 0.86rem;
+  font-weight: 900;
+  padding: 3px 10px;
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
@@ -660,9 +661,9 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 2px 8px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  padding: 3px 10px;
   border-radius: 999px;
   background: var(--surface-muted);
   color: var(--text-secondary);
@@ -672,10 +673,10 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 7px;
   background: var(--text);
   color: #FFFFFF;
 }
@@ -684,8 +685,8 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px 22px;
-  margin-bottom: 16px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
 }
 .draft-steps {
   display: grid;
@@ -694,10 +695,10 @@ body {
   margin-bottom: 16px;
 }
 .d-step {
-  font-size: 0.76rem;
-  font-weight: 700;
-  padding: 7px 10px;
-  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  padding: 9px 10px;
+  border-radius: 9px;
   background: var(--bg);
   border: 1px solid var(--border);
   color: var(--text-tertiary);
@@ -719,29 +720,30 @@ body {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .draft-prompt-title {
-  font-size: 1.02rem;
-  font-weight: 800;
+  font-size: 1.28rem;
+  font-weight: 900;
   color: var(--text);
 }
 .draft-log {
-  font-size: 0.82rem;
+  font-size: 0.96rem;
+  font-weight: 600;
   color: var(--text-secondary);
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 6px 12px;
+  border-radius: 9px;
+  padding: 8px 14px;
 }
 .scout-tip {
-  font-size: 0.83rem;
+  font-size: 0.96rem;
   color: var(--text-secondary);
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
   border-radius: 10px;
-  padding: 9px 14px;
-  margin-bottom: 14px;
+  padding: 11px 16px;
+  margin-bottom: 16px;
 }
 .scout-tip strong { color: var(--accent); }
 
@@ -922,12 +924,12 @@ body {
   transform: translateY(-2px);
 }
 .cand-card .cand-meta { flex: 1; min-width: 0; }
-.cand-card .cand-name { font-size: 0.96rem; font-weight: 800; color: var(--text); }
-.cand-card .cand-sub { font-size: 0.76rem; color: var(--text-tertiary); }
+.cand-card .cand-name { font-size: 1.18rem; font-weight: 900; color: var(--text); }
+.cand-card .cand-sub { font-size: 0.92rem; color: var(--text-secondary); font-weight: 600; }
 .cand-card .cand-hint {
-  margin-top: 4px;
-  font-size: 0.76rem;
-  font-weight: 800;
+  margin-top: 5px;
+  font-size: 0.94rem;
+  font-weight: 900;
   color: var(--accent);
 }
 
@@ -1014,39 +1016,39 @@ body {
   gap: 6px;
   min-width: 220px;
 }
-.sim-team-picker label { font-size: 0.82rem; color: var(--text-secondary); font-weight: 700; }
+.sim-team-picker label { font-size: 0.94rem; color: var(--text-secondary); font-weight: 800; }
 select {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border-strong);
   border-radius: 10px;
-  padding: 10px 14px;
+  padding: 11px 16px;
   font-family: inherit;
-  font-size: 0.92rem;
-  font-weight: 700;
+  font-size: 1.04rem;
+  font-weight: 800;
 }
 
 .sim-summary {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px 24px;
+  padding: 22px 26px;
   margin-bottom: 16px;
 }
 .sim-sum-top {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   margin-bottom: 14px;
 }
-.sim-sum-side { display: flex; align-items: center; gap: 12px; }
+.sim-sum-side { display: flex; align-items: center; gap: 14px; font-size: 1.2rem; }
 .sim-sum-side.right { flex-direction: row-reverse; text-align: right; }
-.sim-sum-side img { width: 38px; height: 38px; object-fit: contain; }
-.sim-sum-pct { font-size: 1.9rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; }
+.sim-sum-side img { width: 48px; height: 48px; object-fit: contain; }
+.sim-sum-pct { font-size: 2.5rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.08; }
 .sim-sum-pct.left-col { color: var(--accent); }
 .sim-sum-mid { text-align: center; }
-.sim-sum-mid strong { font-size: 1.35rem; font-weight: 900; color: var(--text); display: block; }
+.sim-sum-mid strong { font-size: 1.75rem; font-weight: 900; color: var(--text); display: block; }
 
 .sim-hint {
   display: flex;
@@ -1074,24 +1076,24 @@ select {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 12px 16px;
+  padding: 14px 18px;
   display: grid;
-  grid-template-columns: 124px 1fr 164px 1fr;
+  grid-template-columns: 146px 1fr 196px 1fr;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 .sim-row.is-two {
   border-color: var(--accent-border);
   background: linear-gradient(90deg, #FFFDFD, var(--surface) 30%, var(--surface) 70%, #FFFDFD);
 }
-.sim-slot-meta strong { display: block; font-size: 0.92rem; }
+.sim-slot-meta strong { display: block; font-size: 1.12rem; font-weight: 900; }
 .sim-slot-meta span {
   display: inline-block;
-  font-size: 0.74rem;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 6px;
-  margin-top: 4px;
+  font-size: 0.88rem;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 7px;
+  margin-top: 5px;
   background: var(--surface-muted);
   color: var(--text-secondary);
 }
@@ -1144,8 +1146,8 @@ select {
 }
 
 .avatar-chip-img {
-  width: 62px;
-  height: 68px;
+  width: 72px;
+  height: 78px;
   flex-shrink: 0;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1157,29 +1159,30 @@ select {
   overflow: hidden;
 }
 .avatar-chip-img img {
-  height: 60px;
+  height: 70px;
   width: auto;
   object-fit: contain;
   pointer-events: none;
 }
 .fighter-info { flex: 1; min-width: 0; }
 .fighter-name {
-  font-size: 0.98rem;
-  font-weight: 800;
+  font-size: 1.2rem;
+  font-weight: 900;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 .drop-zone.right .fighter-name { justify-content: flex-end; }
 .fighter-sub {
-  font-size: 0.78rem;
-  color: var(--text-tertiary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .drag-grip {
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   color: #A1A1AA;
   letter-spacing: -1px;
   flex-shrink: 0;
@@ -1189,14 +1192,14 @@ select {
 .sim-mid-nums {
   display: flex;
   justify-content: space-between;
-  font-size: 0.85rem;
-  font-weight: 800;
+  font-size: 1.15rem;
+  font-weight: 900;
   margin-bottom: 6px;
 }
 .sim-mid-nums .p-left { color: var(--accent); }
 .sim-mid-nums .p-right { color: var(--text); }
 .mini-bar {
-  height: 7px;
+  height: 10px;
   border-radius: 999px;
   overflow: hidden;
   display: flex;
