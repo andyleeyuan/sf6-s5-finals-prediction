@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
   <!-- Sticky Top Nav -->
@@ -198,45 +198,77 @@
         <p class="muted">完整還原總決賽真實亮牌流程：優先權選後手權 → 一年級盲交 → 逐棒放人反抓，可自由指定手動或電腦 AI 自動指派。</p>
       </div>
 
-      <div class="mode-switch-bar">
-        <div class="seg-group" role="tablist" aria-label="介面深度">
-          <button id="tabUiSimple" class="seg-btn active" type="button">🟢 簡單模式</button>
-          <button id="tabUiAdv" class="seg-btn" type="button">🔧 進階模式（導師沙盤）</button>
-        </div>
-        <div class="seg-group" role="tablist" aria-label="模擬器模式">
-          <button id="tabModeDraft" class="seg-btn active" type="button">🃏 實際亮牌博弈</button>
-          <button id="tabModeQuick" class="seg-btn" type="button">⚡ 快速拖曳排點</button>
-        </div>
-        <div id="ctrlModeWrap" class="seg-group" aria-label="控制方設定">
-          <button class="seg-btn active" data-ctrl="humanA" type="button">手動左 vs 電腦右</button>
-          <button class="seg-btn" data-ctrl="humanB" type="button">電腦左 vs 手動右</button>
-          <button class="seg-btn" data-ctrl="both" type="button">雙邊手動</button>
-        </div>
-        <div id="aiStyleWrap" class="seg-group" aria-label="AI 執教風格" hidden>
-          <button class="seg-btn active" data-aistyle="mixed" type="button" title="70% 走賽局最優解、30% 臨場變陣奇襲">🎲 實戰混合 AI</button>
-          <button class="seg-btn" data-aistyle="nash" type="button" title="嚴格走 Minimax / 納許保底最優解">🛡️ 穩健均衡 AI</button>
-          <button class="seg-btn" data-aistyle="exploit" type="button" title="預判對手常規排陣、主動抓人反對策">🎯 讀心反抓 AI</button>
+      <!-- Zone 1: Clear Setup Card (Mode + UI Depth + Control + AI Style) -->
+      <div class="sim-setup-card">
+        <div class="setup-grid">
+          <div class="setup-block">
+            <div class="setup-label">① 排點玩法</div>
+            <div class="seg-group" role="tablist" aria-label="模擬器模式">
+              <button id="tabModeDraft" class="seg-btn active" type="button">🃏 實際亮牌博弈</button>
+              <button id="tabModeQuick" class="seg-btn" type="button">⚡ 快速拖曳排點</button>
+            </div>
+            <div id="modeDescText" class="setup-desc">照正式規則：高種子選後手權 → 一年級盲交 → 逐棒放人反抓</div>
+          </div>
+
+          <div class="setup-block">
+            <div class="setup-label">② 功能深度</div>
+            <div class="seg-group" role="tablist" aria-label="介面深度">
+              <button id="tabUiSimple" class="seg-btn active" type="button">🟢 簡單模式</button>
+              <button id="tabUiAdv" class="seg-btn" type="button">🔧 進階模式（導師沙盤）</button>
+            </div>
+            <div id="uiDescText" class="setup-desc">一般觀眾推薦：保留核心亮牌與開打功能，畫面精簡零干擾</div>
+          </div>
+
+          <div id="ctrlBlock" class="setup-block">
+            <div class="setup-label">③ 操作控制方</div>
+            <div id="ctrlModeWrap" class="seg-group" aria-label="控制方設定">
+              <button class="seg-btn active" data-ctrl="humanA" type="button">手動左 vs 電腦右</button>
+              <button class="seg-btn" data-ctrl="humanB" type="button">電腦左 vs 手動右</button>
+              <button class="seg-btn" data-ctrl="both" type="button">雙邊手動</button>
+            </div>
+            <div id="ctrlDescText" class="setup-desc">你操作左側門派，右側由電腦 AI 即時陪打博弈</div>
+          </div>
+
+          <div id="aiStyleBlock" class="setup-block" hidden>
+            <div class="setup-label">④ AI 執教風格（進階）</div>
+            <div id="aiStyleWrap" class="seg-group" aria-label="AI 執教風格">
+              <button class="seg-btn active" data-aistyle="mixed" type="button">🎲 實戰混合</button>
+              <button class="seg-btn" data-aistyle="nash" type="button">🛡️ 穩健均衡</button>
+              <button class="seg-btn" data-aistyle="exploit" type="button">🎯 讀心反抓</button>
+            </div>
+            <div id="aiDescText" class="setup-desc">70% 走賽局最優解、30% 臨場變陣奇襲，最貼近真人導師</div>
+          </div>
         </div>
       </div>
 
-      <div class="sim-controls">
+      <!-- Zone 2: Team Matchup Selector -->
+      <div class="sim-matchup-bar">
         <div class="sim-team-picker">
           <label for="simTeamA">左側門派（紅標）<span id="badgePriorityA" class="prio-inline"></span></label>
           <select id="simTeamA"></select>
         </div>
-        <div class="sim-action-btns">
-          <button id="btnToggleWeights" class="btn btn-secondary" type="button">🎛️ 個人看法／選手狀態微調</button>
-          <button id="btnSwapPriority" class="btn btn-secondary" type="button" title="預設依種子序自動決定優先權，也可手動互換測試">⇄ 互換優先權</button>
-          <button id="btnRestartDraft" class="btn btn-secondary" type="button">↺ 重新亮牌</button>
-          <button id="btnSimPlay" class="btn btn-primary" type="button">🎲 模擬開打一輪</button>
-          <button id="btnResetRoll" class="btn btn-secondary" type="button" disabled>🔄 重置對戰</button>
-          <button id="btnAutoBest" class="btn btn-secondary" type="button" hidden>套用 AI 最佳排陣</button>
-          <button id="btnExportCard" class="btn btn-secondary" type="button">🖼️ 下載戰報小卡</button>
-          <button id="btnCopyReport" class="btn btn-secondary" type="button">📋 複製文字</button>
+        <div class="sim-vs-col">
+          <span class="sim-vs-pill">VS</span>
+          <button id="btnSwapPriority" class="btn-mini" type="button" title="預設依種子序自動決定優先權，也可手動互換測試" hidden>⇄ 互換優先權</button>
         </div>
         <div class="sim-team-picker">
           <label for="simTeamB">右側門派（黑標）<span id="badgePriorityB" class="prio-inline"></span></label>
           <select id="simTeamB"></select>
+        </div>
+      </div>
+
+      <!-- Zone 3: Separated Action Toolbar (Left: Lineup/Tools | Right: Play/Share) -->
+      <div class="sim-toolbar">
+        <div class="sim-tool-group">
+          <button id="btnRestartDraft" class="btn btn-secondary" type="button">↺ 重新亮牌</button>
+          <button id="btnAutoBest" class="btn btn-secondary" type="button" hidden>套用 AI 最佳排陣</button>
+          <button id="btnToggleWeights" class="btn btn-secondary" type="button" hidden>🎛️ 個人看法／選手狀態微調</button>
+        </div>
+        <div class="sim-tool-group">
+          <button id="btnSimPlay" class="btn btn-primary" type="button">🎲 模擬開打一輪</button>
+          <button id="btnResetRoll" class="btn btn-secondary" type="button" disabled>🔄 重置對戰</button>
+          <button id="btnExportCard" class="btn btn-secondary" type="button">🖼️ 下載戰報小卡</button>
+          <button id="btnCopyReport" class="btn btn-secondary" type="button">📋 複製文字</button>
         </div>
       </div>
 
@@ -296,6 +328,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

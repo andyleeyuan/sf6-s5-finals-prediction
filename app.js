@@ -1228,18 +1228,49 @@ function renderSimulator() {
   const cA = CLANS[simA], cB = CLANS[simB];
   const complete = isLineupComplete();
 
-  // Priority badges + mode buttons visibility
+  // Priority badges + Setup zone visibility & dynamic mode descriptions
   const isAdv = uiLevel === "advanced";
   document.getElementById("badgePriorityA").innerHTML = prioritySide === "A" ? `<span class="prio-badge">👑 優先權</span>` : "";
   document.getElementById("badgePriorityB").innerHTML = prioritySide === "B" ? `<span class="prio-badge">👑 優先權</span>` : "";
-  document.getElementById("ctrlModeWrap").hidden = simMode !== "draft";
-  document.getElementById("aiStyleWrap").hidden = !isAdv || simMode !== "draft" || ctrlMode === "both";
+
+  document.getElementById("ctrlBlock").hidden = simMode !== "draft";
+  document.getElementById("aiStyleBlock").hidden = !isAdv || simMode !== "draft" || ctrlMode === "both";
   document.getElementById("btnToggleWeights").hidden = !isAdv;
   document.getElementById("btnSwapPriority").hidden = !isAdv || simMode !== "draft";
   document.getElementById("btnRestartDraft").hidden = simMode !== "draft";
   document.getElementById("btnAutoBest").hidden = simMode !== "quick";
   document.getElementById("quickHint").hidden = simMode !== "quick";
   if (!isAdv) document.getElementById("weightPanel").hidden = true;
+
+  // Live crisp 1-line explanations for each setting block
+  const modeDesc = document.getElementById("modeDescText");
+  if (modeDesc) {
+    modeDesc.textContent = simMode === "draft"
+      ? "照正式規則：高種子選後手權 → 一年級盲交 → 逐棒放人反抓"
+      : "5 棒直接排好，按住 Q 版頭像拖曳就能同組別互換、即時看勝率";
+  }
+  const uiDesc = document.getElementById("uiDescText");
+  if (uiDesc) {
+    uiDesc.textContent = isAdv
+      ? "已解鎖：AI 執教風格、個人 RANK／手感微調、盲交情蒐、賽後最強反對策覆盤"
+      : "一般觀眾推薦：保留核心亮牌與開打功能，畫面精簡零干擾";
+  }
+  const ctrlDesc = document.getElementById("ctrlDescText");
+  if (ctrlDesc) {
+    ctrlDesc.textContent = ctrlMode === "humanA"
+      ? "你操作左側門派，右側由電腦 AI 即時陪打博弈"
+      : ctrlMode === "humanB"
+      ? "左側由電腦 AI 自動指派，你操作右側門派反抓"
+      : "左右兩邊皆由你手動亮牌，適合雙人對弈或實況覆盤推演";
+  }
+  const aiDesc = document.getElementById("aiDescText");
+  if (aiDesc) {
+    aiDesc.textContent = aiStyle === "mixed"
+      ? "70% 走賽局最優解、30% 臨場變陣奇襲，最貼近真人導師"
+      : aiStyle === "nash"
+      ? "嚴格走 Minimax / 納許均衡保底排法，絕不給對手反抓破口"
+      : "預判對手常規固定排點、主動出奇兵抓人（高風險高報酬）";
+  }
 
   const wBtn = document.getElementById("btnToggleWeights");
   if (wBtn) wBtn.textContent = hasCustomWeights() ? "🎛️ 個人權重（已套用 ●）" : "🎛️ 個人看法／選手狀態微調";
